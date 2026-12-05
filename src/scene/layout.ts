@@ -84,12 +84,6 @@ export interface CameraPreset {
   fov: number;
 }
 
-export const OVERVIEW_CAMERA: CameraPreset = {
-  position: [0, 12.1, 0.16],
-  target: [0, 0.35, -0.15],
-  fov: 40,
-};
-
 /**
  * Architectural Photography Lens Presets (40° telephoto-architectural FOV):
  * Eliminates wide game-like perspective distortion so the walnut counter, limestone floor

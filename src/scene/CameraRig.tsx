@@ -1,11 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ViewMode, ZoneId } from '../types';
-import { OVERVIEW_CAMERA, ZONE_CAMERAS } from './layout';
+import { ZoneId } from '../types';
+import { ZONE_CAMERAS } from './layout';
 
 interface CameraRigProps {
-  viewMode: ViewMode;
   activeZone: ZoneId;
   dragDisabled: boolean;
   onDragStateChange: (isDragging: boolean) => void;
@@ -15,16 +14,12 @@ interface CameraRigProps {
 const MAX_YAW = THREE.MathUtils.degToRad(70);
 const MAX_PITCH = THREE.MathUtils.degToRad(18);
 const UP = new THREE.Vector3(0, 1, 0);
-const SWOOP_DURATION = 1.12;
 const GLIDE_DURATION = 0.96;
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-/**
- * Evaluates a quadratic Bezier curve B(t) = (1-t)^2 * p0 + 2(1-t)t * p1 + t^2 * p2 into `out`.
- */
 function evalQuadBezier(
   out: THREE.Vector3,
   p0: THREE.Vector3,
@@ -56,8 +51,6 @@ function computeSafeZoneControlPoints(
   t0: THREE.Vector3,
   t2: THREE.Vector3
 ): { posCtrl: THREE.Vector3; targetCtrl: THREE.Vector3 } {
-  // 1. Direct shelf-to-shelf across the room (Relief <-> First Aid):
-  // Arc gracefully through the open customer walkway well in front of the counter (z = +2.65)
   if (
     (fromZone === 'relief' && toZone === 'firstaid') ||
     (fromZone === 'firstaid' && toZone === 'relief')
@@ -68,21 +61,17 @@ function computeSafeZoneControlPoints(
     };
   }
 
-  // 2. Any transition involving Daily Care (behind the counter at z = -1.52):
-  // Route smoothly around the wide left or right side aisle clear of counter & pharmacist
   if (fromZone === 'daily' || toZone === 'daily') {
     const otherZone = fromZone === 'daily' ? toZone : fromZone;
     const goLeft = otherZone === 'relief';
     const aisleX = goLeft ? -3.45 : 3.45;
     const midZ = otherZone === 'counter' ? 0.45 : -0.55;
     return {
-      posCtrl: new THREE.Vector3(aisleX, 1.60, midZ),
+      posCtrl: new THREE.Vector3(aisleX, 1.6, midZ),
       targetCtrl: new THREE.Vector3(goLeft ? -1.4 : 1.4, 1.56, -2.4),
     };
   }
 
-  // 3. Adjacent customer-floor transitions (Counter <-> Relief or Counter <-> First Aid):
-  // Stay cleanly in the open customer floor in front of the counter
   const sideSign = fromZone === 'relief' || toZone === 'relief' ? -1 : 1;
   return {
     posCtrl: new THREE.Vector3(sideSign * 0.95, (p0.y + p2.y) * 0.5, 2.15),
@@ -95,7 +84,6 @@ function computeSafeZoneControlPoints(
 }
 
 export const CameraRig: React.FC<CameraRigProps> = ({
-  viewMode,
   activeZone,
   dragDisabled,
   onDragStateChange,
@@ -103,24 +91,21 @@ export const CameraRig: React.FC<CameraRigProps> = ({
 }) => {
   const { camera, gl } = useThree();
 
-  const currentPos = useRef(new THREE.Vector3(...OVERVIEW_CAMERA.position));
-  const currentTarget = useRef(new THREE.Vector3(...OVERVIEW_CAMERA.target));
-  const currentFov = useRef(OVERVIEW_CAMERA.fov);
+  const initialPreset = ZONE_CAMERAS[activeZone];
+  const currentPos = useRef(new THREE.Vector3(...initialPreset.position));
+  const currentTarget = useRef(new THREE.Vector3(...initialPreset.target));
+  const currentFov = useRef(initialPreset.fov);
   const initialized = useRef(false);
 
-  // Transition state: either 'swoop' (2D <-> 3D) or 'glide' (curved Bezier between 3D zones)
-  const prevViewMode = useRef<ViewMode>(viewMode);
   const prevZone = useRef<ZoneId>(activeZone);
-
-  const animMode = useRef<'none' | 'swoop' | 'glide'>('none');
+  const animMode = useRef<'none' | 'glide'>('none');
   const animElapsed = useRef(0);
-  const animDuration = useRef(SWOOP_DURATION);
 
-  const fromPos = useRef(new THREE.Vector3(...OVERVIEW_CAMERA.position));
-  const ctrlPos = useRef(new THREE.Vector3(...OVERVIEW_CAMERA.position));
-  const fromTarget = useRef(new THREE.Vector3(...OVERVIEW_CAMERA.target));
-  const ctrlTarget = useRef(new THREE.Vector3(...OVERVIEW_CAMERA.target));
-  const fromFov = useRef(OVERVIEW_CAMERA.fov);
+  const fromPos = useRef(new THREE.Vector3(...initialPreset.position));
+  const ctrlPos = useRef(new THREE.Vector3(...initialPreset.position));
+  const fromTarget = useRef(new THREE.Vector3(...initialPreset.target));
+  const ctrlTarget = useRef(new THREE.Vector3(...initialPreset.target));
+  const fromFov = useRef(initialPreset.fov);
 
   // First-person head look angles (damped inertia)
   const targetYaw = useRef(0);
@@ -144,16 +129,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     targetYaw.current = 0;
     targetPitch.current = 0;
 
-    if (prevViewMode.current !== viewMode) {
-      prevViewMode.current = viewMode;
-      prevZone.current = activeZone;
-      animMode.current = 'swoop';
-      animElapsed.current = 0;
-      animDuration.current = SWOOP_DURATION;
-      fromPos.current.copy(currentPos.current);
-      fromTarget.current.copy(currentTarget.current);
-      fromFov.current = currentFov.current;
-    } else if (viewMode === 'firstperson' && prevZone.current !== activeZone) {
+    if (prevZone.current !== activeZone) {
       const originZone = prevZone.current;
       prevZone.current = activeZone;
 
@@ -172,14 +148,13 @@ export const CameraRig: React.FC<CameraRigProps> = ({
 
       animMode.current = 'glide';
       animElapsed.current = 0;
-      animDuration.current = GLIDE_DURATION;
       fromPos.current.copy(currentPos.current);
       ctrlPos.current.copy(posCtrl);
       fromTarget.current.copy(currentTarget.current);
       ctrlTarget.current.copy(targetCtrl);
       fromFov.current = currentFov.current;
     }
-  }, [viewMode, activeZone]);
+  }, [activeZone]);
 
   // Attach buttery drag-to-look listeners to the WebGL canvas
   useEffect(() => {
@@ -188,7 +163,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     const handlePointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       wasDragRef.current = false;
-      if (viewMode !== 'firstperson' || dragDisabled) return;
+      if (dragDisabled) return;
 
       isPointerDown.current = true;
       startPointer.current = { x: e.clientX, y: e.clientY };
@@ -197,7 +172,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (!isPointerDown.current || viewMode !== 'firstperson' || dragDisabled) return;
+      if (!isPointerDown.current || dragDisabled) return;
 
       const dx = e.clientX - lastPointer.current.x;
       const dy = e.clientY - lastPointer.current.y;
@@ -241,7 +216,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [gl.domElement, viewMode, dragDisabled, onDragStateChange, wasDragRef]);
+  }, [gl.domElement, dragDisabled, onDragStateChange, wasDragRef]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -252,28 +227,13 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       initialized.current = true;
     }
 
-    const preset = viewMode === 'overview' ? OVERVIEW_CAMERA : ZONE_CAMERAS[activeZone];
+    const preset = ZONE_CAMERAS[activeZone];
     desiredPos.current.set(...preset.position);
     desiredTarget.current.set(...preset.target);
 
-    if (animMode.current === 'swoop') {
-      animElapsed.current = Math.min(animDuration.current, animElapsed.current + dt);
-      const rawT = animElapsed.current / animDuration.current;
-      const ease = easeInOutCubic(rawT);
-
-      currentPos.current.lerpVectors(fromPos.current, desiredPos.current, ease);
-      const swoopArc = Math.sin(rawT * Math.PI);
-      currentPos.current.y += swoopArc * 0.42;
-
-      currentTarget.current.lerpVectors(fromTarget.current, desiredTarget.current, ease);
-      currentFov.current = THREE.MathUtils.lerp(fromFov.current, preset.fov, ease);
-
-      if (rawT >= 1) {
-        animMode.current = 'none';
-      }
-    } else if (animMode.current === 'glide') {
-      animElapsed.current = Math.min(animDuration.current, animElapsed.current + dt);
-      const rawT = animElapsed.current / animDuration.current;
+    if (animMode.current === 'glide') {
+      animElapsed.current = Math.min(GLIDE_DURATION, animElapsed.current + dt);
+      const rawT = animElapsed.current / GLIDE_DURATION;
       const ease = easeInOutCubic(rawT);
 
       evalQuadBezier(currentPos.current, fromPos.current, ctrlPos.current, desiredPos.current, ease);
@@ -318,7 +278,6 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       currentFov.current = THREE.MathUtils.damp(currentFov.current, preset.fov, 4.5, dt);
     }
 
-    // Smooth inertia damping on first-person head rotation
     const lookLambda = 8.5;
     smoothYaw.current = THREE.MathUtils.damp(smoothYaw.current, targetYaw.current, lookLambda, dt);
     smoothPitch.current = THREE.MathUtils.damp(smoothPitch.current, targetPitch.current, lookLambda, dt);
@@ -330,7 +289,6 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       }
     }
 
-    // Apply look vector + yaw/pitch head turn
     lookVec.current.subVectors(currentTarget.current, currentPos.current);
     if (Math.abs(smoothYaw.current) > 0.0001 || Math.abs(smoothPitch.current) > 0.0001) {
       lookVec.current.applyAxisAngle(UP, smoothYaw.current);

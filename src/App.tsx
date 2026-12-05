@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PharmacyScene } from './scene/PharmacyScene';
-import { Floorplan2D } from './components/Floorplan2D';
 import { HUD } from './components/HUD';
 import { NoteSlipModal } from './components/NoteSlipModal';
 import { ProductCardModal } from './components/ProductCardModal';
@@ -8,13 +7,11 @@ import { ReceiptModal } from './components/ReceiptModal';
 import { matchMedicinesFromNote } from './data/medicines';
 import { getShelfMedicineWorldTransform, PROPS } from './scene/layout';
 import { soundEngine } from './audio/soundEngine';
-import { CartItem, FlyingItem, Medicine, OperatorPhase, ViewMode, ZoneId } from './types';
+import { CartItem, FlyingItem, Medicine, OperatorPhase, ZoneId } from './types';
 
 export default function App() {
-  // Core spatial view state: starts on Mode A — 2D Top-Down Architectural Floorplan
-  const [viewMode, setViewMode] = useState<ViewMode>('overview');
+  // Launches directly into 3D First-Person Counter View
   const [activeZone, setActiveZone] = useState<ZoneId>('counter');
-  const [showFloorplanOverlay, setShowFloorplanOverlay] = useState<boolean>(true);
 
   // Audio state
   const [muted, setMuted] = useState(false);
@@ -67,47 +64,11 @@ export default function App() {
     [cart]
   );
 
-  // Seamless 2D <-> 3D camera swoop transitions
-  const enter3DAtZone = useCallback(
-    (zone: ZoneId) => {
-      soundEngine.playSoftTick(620);
-      setActiveZone(zone);
-      setShowFloorplanOverlay(false);
-      setViewMode('firstperson');
-    },
-    []
-  );
-
-  const returnToFloorplan = useCallback(() => {
-    soundEngine.playSoftTick(460);
+  const handleSelectZone = useCallback((zone: ZoneId) => {
+    soundEngine.playSoftTick(560);
     setInspectedMedicine(null);
-    setViewMode('overview');
-    // Allow 1.1s 3D camera swoop to rise toward aerial alignment before cross-fading crisp 2D schematic
-    scheduleTimer(() => {
-      setShowFloorplanOverlay(true);
-    }, 620);
-  }, [scheduleTimer]);
-
-  const handleToggleViewMode = useCallback(() => {
-    if (viewMode === 'overview') {
-      enter3DAtZone(activeZone);
-    } else {
-      returnToFloorplan();
-    }
-  }, [viewMode, activeZone, enter3DAtZone, returnToFloorplan]);
-
-  const handleSelectZone = useCallback(
-    (zone: ZoneId) => {
-      soundEngine.playSoftTick(560);
-      setInspectedMedicine(null);
-      setActiveZone(zone);
-      if (viewMode === 'overview') {
-        setShowFloorplanOverlay(false);
-        setViewMode('firstperson');
-      }
-    },
-    [viewMode]
-  );
+    setActiveZone(zone);
+  }, []);
 
   const handleToggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -294,10 +255,9 @@ export default function App() {
   const modalOpen = noteModalOpen || Boolean(inspectedMedicine) || checkoutOpen;
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#F4F1EA]">
+    <main className="relative h-screen w-screen overflow-hidden bg-[#CFC7BA]">
       {/* Continuous Photorealistic 3D Spatial Pharmacy */}
       <PharmacyScene
-        viewMode={viewMode}
         activeZone={activeZone}
         hasNote={notePlaced}
         readyToRing={notePlaced}
@@ -323,19 +283,8 @@ export default function App() {
         onFlightComplete={handleFlightComplete}
       />
 
-      {/* Mode A: Crisp Pure-Black 2D Architectural Floorplan Schematic */}
-      <Floorplan2D
-        visible={showFloorplanOverlay}
-        activeZone={activeZone}
-        trayCount={trayMedicines.length}
-        bagCount={bagCount}
-        hasNote={notePlaced}
-        onEnterZone={enter3DAtZone}
-      />
-
-      {/* Reference-Style Ultra-Clean Floating HUD */}
+      {/* Ultra-Clean Floating HUD */}
       <HUD
-        viewMode={viewMode}
         activeZone={activeZone}
         muted={muted}
         bagCount={bagCount}
@@ -344,7 +293,6 @@ export default function App() {
         readyToRing={notePlaced}
         operatorPhase={operatorPhase}
         operatorCaption={operatorCaption}
-        onToggleViewMode={handleToggleViewMode}
         onSelectZone={handleSelectZone}
         onToggleMute={handleToggleMute}
         onOpenNoteModal={() => {

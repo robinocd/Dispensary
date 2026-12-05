@@ -3,13 +3,13 @@ import { Canvas } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { EffectComposer, Bloom, N8AO, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
-import { FlyingItem, Medicine, OperatorPhase, ViewMode, ZoneId } from '../types';
+import { FlyingItem, Medicine, OperatorPhase, ZoneId } from '../types';
 import { MEDICINES } from '../data/medicines';
 import {
   COUNTER,
   getCenteredTraySlotPosition,
   getShelfMedicineWorldTransform,
-  OVERVIEW_CAMERA,
+  ZONE_CAMERAS,
 } from './layout';
 import { Architecture } from './Architecture';
 import { CounterAndProps } from './CounterAndProps';
@@ -19,7 +19,6 @@ import { ShelfStock } from './ShelfStock';
 import { CameraRig } from './CameraRig';
 
 interface PharmacySceneProps {
-  viewMode: ViewMode;
   activeZone: ZoneId;
   hasNote: boolean;
   readyToRing: boolean;
@@ -40,7 +39,6 @@ interface PharmacySceneProps {
 }
 
 export const PharmacyScene: React.FC<PharmacySceneProps> = ({
-  viewMode,
   activeZone,
   hasNote,
   readyToRing,
@@ -73,14 +71,9 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
     []
   );
 
-  const showLabels = viewMode === 'firstperson' && !modalOpen && !isDragging;
+  const showLabels = !modalOpen && !isDragging;
 
-  const cursorClass =
-    viewMode === 'firstperson'
-      ? isDragging
-        ? 'cursor-grabbing'
-        : 'cursor-grab'
-      : 'cursor-default';
+  const cursorClass = isDragging ? 'cursor-grabbing' : 'cursor-grab';
 
   return (
     <div className={`fixed inset-0 z-0 select-none ${cursorClass}`}>
@@ -88,8 +81,8 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
         shadows="percentage"
         dpr={[1, 2]}
         camera={{
-          position: OVERVIEW_CAMERA.position,
-          fov: 40,
+          position: ZONE_CAMERAS.counter.position,
+          fov: ZONE_CAMERAS.counter.fov,
           near: 0.1,
           far: 45,
         }}
@@ -256,9 +249,8 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
           />
         ))}
 
-        {/* 40mm Architectural Lens 1.1s Swoop + Drag-to-Look Rig */}
+        {/* 40mm Architectural Lens Bezier Glide + Drag-to-Look Rig */}
         <CameraRig
-          viewMode={viewMode}
           activeZone={activeZone}
           dragDisabled={modalOpen}
           onDragStateChange={setIsDragging}

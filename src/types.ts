@@ -1,7 +1,5 @@
 export type ZoneId = 'counter' | 'relief' | 'daily' | 'firstaid';
 
-export type ViewMode = 'overview' | 'firstperson';
-
 export type ShelfBayId = 'relief' | 'daily' | 'firstaid';
 
 export interface Medicine {

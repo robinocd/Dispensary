@@ -1,11 +1,11 @@
 # Dispensary 01
 
-An interactive 3D spatial pharmacy experience inspired by architectural flagship apothecaries and high-craft spatial previews. Begins with a minimalist 2D architectural floorplan schematic and seamlessly transitions into a real-time 3D WebGL interior with tactile counter and shelf interactions.
+An interactive 3D spatial pharmacy experience inspired by architectural flagship apothecaries and high-craft spatial previews, built with real-time WebGL and tactile counter and shelf interactions.
 
 ## Highlights
 
-- **2D Schematic to 3D Spatial Swoop:** Transition smoothly from a Swiss CAD floorplan into a first-person architectural room with curved Bezier camera choreography.
 - **Architectural Flagship Interior:** Smoked walnut joinery, honed limestone surfaces, recessed vitrine lighting, reflective stone flooring, ambient occlusion (`N8AO`), selective bloom, and ACES Filmic tone mapping.
+- **Smooth Spatial Choreography:** Seamless curved Bezier camera glides between the reception counter and the **Relief**, **Daily Care**, and **First Aid** bays with damped first-person look controls.
 - **Interactive Dispensary Workflow:**
   - Inspect medicine monographs across **Relief**, **Daily Care**, and **First Aid** bays.
   - Ring the brass **Desk Bell**, submit a **Consultation Slip**, watch the pharmacist retrieve items, pack the paper bag, and print an itemized **Thermal Receipt**.

@@ -61,6 +61,49 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
   const lastBagSignalRef = useRef(bagBounceSignal);
   const bagAnimRef = useRef(0);
 
+  // iMac-inspired tapered brushed-aluminum L-stand neck with true extruded cable pass-through hole
+  const imacStandNeckGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    const wBottom = 0.041; // half-width at foot (~8.2cm total)
+    const wTop = 0.032; // slightly tapered toward hinge (~6.4cm total)
+    const h = 0.198;
+
+    shape.moveTo(-wBottom, 0);
+    shape.lineTo(wBottom, 0);
+    shape.lineTo(wTop, h);
+    shape.lineTo(-wTop, h);
+    shape.closePath();
+
+    // Precision circular cable pass-through hole
+    const hole = new THREE.Path();
+    hole.absarc(0, 0.068, 0.0115, 0, Math.PI * 2, false);
+    shape.holes.push(hole);
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.0055,
+      bevelEnabled: true,
+      bevelThickness: 0.0014,
+      bevelSize: 0.0014,
+      bevelSegments: 3,
+      curveSegments: 24,
+    });
+    geo.translate(0, 0, -0.00275);
+    geo.computeVertexNormals();
+    return geo;
+  }, []);
+
+  // Neat matte power cable routing from rear power port through the stand hole to countertop
+  const imacPowerCableGeo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.156, -0.011),
+      new THREE.Vector3(0, 0.112, -0.022),
+      new THREE.Vector3(0, 0.068, -0.044),
+      new THREE.Vector3(0, 0.024, -0.072),
+      new THREE.Vector3(0, 0.005, -0.102),
+    ]);
+    return new THREE.TubeGeometry(curve, 24, 0.0024, 10, false);
+  }, []);
+
   // Repeating beveled smoked-walnut vertical fluting ribs
   const frontBattens = useMemo(() => {
     const count = 40;
@@ -221,7 +264,7 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         </mesh>
       </group>
 
-      {/* ===== MINIMALIST STONE BUD VASE WITH DRIED ARCHITECTURAL REEDS ON COUNTER CORNER ===== */}
+      {/* ===== MINIMALIST STONE VASE WITH FRESH LIVING EUCALYPTUS & WHITE BLOOMS ===== */}
       <CounterStoneVessel position={[-1.41, COUNTER.height, 0.01]} />
 
       {/* ===== FRAMELESS CLEAR-GLASS COUNTER DIVIDER ON POS SIDE ===== */}
@@ -253,46 +296,104 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         </mesh>
       </group>
 
-      {/* ===== 1. SLEEK MATTE-BLACK POS DISPLAY WITH CRISP DARK UI SCREEN ===== */}
-      <group position={PROPS.posTerminal} rotation={[0, 0.62, 0]}>
+      {/* ===== 1. IMAC-INSPIRED BRUSHED ALUMINUM POS DISPLAY (FACING PHARMACIST; SLEEK REAR FACING CUSTOMER) ===== */}
+      <group position={PROPS.posTerminal} rotation={[0, Math.PI - 0.28, 0]}>
+        {/* Tapered satin brushed aluminum foot plate */}
         <RoundedBox
-          args={[0.17, 0.02, 0.15]}
-          radius={0.005}
+          args={[0.168, 0.0068, 0.132]}
+          radius={0.0025}
           smoothness={3}
-          position={[0, 0.01, 0]}
+          position={[0, 0.0034, -0.018]}
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#1A1C1B" roughness={0.34} metalness={0.72} />
+          <meshStandardMaterial color="#CECDC8" roughness={0.26} metalness={0.88} />
         </RoundedBox>
-        <mesh position={[0, 0.11, -0.02]} rotation={[0.18, 0, 0]} castShadow>
-          <boxGeometry args={[0.04, 0.18, 0.022]} />
-          <meshStandardMaterial color="#2A2C2B" roughness={0.32} metalness={0.78} />
+        {/* Subtle dark rubber anti-slip base pad */}
+        <mesh position={[0, 0.0008, -0.018]}>
+          <boxGeometry args={[0.156, 0.0014, 0.12]} />
+          <meshStandardMaterial color="#1B1D1C" roughness={0.9} metalness={0.05} />
         </mesh>
-        <group position={[0, 0.21, 0.01]} rotation={[-0.18, 0, 0]}>
-          <RoundedBox args={[0.37, 0.23, 0.022]} radius={0.007} smoothness={3} castShadow receiveShadow>
-            <meshStandardMaterial color="#181A19" roughness={0.32} metalness={0.62} />
+
+        {/* Clean tapered L-shaped brushed aluminum stand neck with real cable pass-through hole */}
+        <mesh
+          geometry={imacStandNeckGeo}
+          position={[0, 0.005, -0.068]}
+          rotation={[0.24, 0, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#CFCFC9" roughness={0.27} metalness={0.88} />
+        </mesh>
+
+        {/* Precision anodized hinge arm bridging stand neck to rear chassis */}
+        <RoundedBox
+          args={[0.054, 0.016, 0.032]}
+          radius={0.003}
+          smoothness={3}
+          position={[0, 0.202, -0.016]}
+          castShadow
+        >
+          <meshStandardMaterial color="#B8B8B2" roughness={0.28} metalness={0.86} />
+        </RoundedBox>
+
+        {/* Neat matte dark braided power cable routed cleanly through stand cutout */}
+        <mesh geometry={imacPowerCableGeo} castShadow>
+          <meshStandardMaterial color="#252726" roughness={0.78} metalness={0.08} />
+        </mesh>
+
+        {/* Ultra-thin all-in-one aluminum display chassis (tilted slightly upward for pharmacist ergonomics) */}
+        <group position={[0, 0.245, 0.006]} rotation={[-0.12, 0, 0]}>
+          {/* Satin brushed anodized aluminum rear shell with chamfered edges */}
+          <RoundedBox
+            args={[0.42, 0.272, 0.0135]}
+            radius={0.0042}
+            smoothness={4}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial color="#D5D4CE" roughness={0.27} metalness={0.86} />
           </RoundedBox>
-          <mesh position={[0, 0, 0.012]}>
-            <planeGeometry args={[0.342, 0.204]} />
+
+          {/* Subtle recessed brushed rear hinge seam detail */}
+          <mesh position={[0, -0.044, -0.007]}>
+            <boxGeometry args={[0.06, 0.018, 0.0012]} />
+            <meshStandardMaterial color="#9E9E98" roughness={0.34} metalness={0.82} />
+          </mesh>
+
+          {/* Tiny matte charcoal power port recess on lower rear center */}
+          <mesh position={[0, -0.089, -0.0071]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.0068, 0.0068, 0.0016, 20]} />
+            <meshStandardMaterial color="#1E2021" roughness={0.55} metalness={0.35} />
+          </mesh>
+          <mesh position={[0, -0.089, -0.008]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.0038, 0.0038, 0.003, 16]} />
+            <meshStandardMaterial color="#2B2D2E" roughness={0.62} metalness={0.2} />
+          </mesh>
+
+          {/* Pharmacist-facing (+Z) glass bezel & glowing POS screen (invisible from customer side) */}
+          <mesh position={[0, 0, 0.007]}>
+            <planeGeometry args={[0.412, 0.264]} />
+            <meshStandardMaterial color="#111312" roughness={0.14} metalness={0.28} />
+          </mesh>
+          <mesh position={[0, 0.004, 0.0075]}>
+            <planeGeometry args={[0.388, 0.232]} />
             <meshStandardMaterial
               map={posTex}
               emissive="#ffffff"
               emissiveMap={posTex}
-              emissiveIntensity={0.45}
-              roughness={0.2}
+              emissiveIntensity={0.52}
+              roughness={0.18}
             />
           </mesh>
-          <mesh position={[0, 0, -0.012]} rotation={[0, Math.PI, 0]}>
-            <planeGeometry args={[0.342, 0.204]} />
-            <meshStandardMaterial
-              map={posTex}
-              emissive="#ffffff"
-              emissiveMap={posTex}
-              emissiveIntensity={0.45}
-              roughness={0.2}
-            />
-          </mesh>
+          {/* Very subtle screen-glow bounce cast toward the pharmacist */}
+          <pointLight
+            position={[0, 0.0, 0.16]}
+            color="#D8EFE4"
+            intensity={0.12}
+            distance={0.95}
+            decay={2}
+          />
         </group>
       </group>
 
