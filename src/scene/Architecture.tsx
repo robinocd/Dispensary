@@ -210,54 +210,42 @@ const PharmacyShelfBay: React.FC<{
   const travertineTex = useMemo(() => getTerrazzoTexture(false, 2, 1), []);
 
   const bayMeds = useMemo(() => MEDICINES.filter((m) => m.bay === bayId), [bayId]);
-  const upperLeft = bayMeds.find((m) => m.shelfRow === 0 && m.shelfSlot === 0);
-  const upperRight = bayMeds.find((m) => m.shelfRow === 0 && m.shelfSlot === 1);
-  const lowerLeft = bayMeds.find((m) => m.shelfRow === 1 && m.shelfSlot === 0);
-  const lowerRight = bayMeds.find((m) => m.shelfRow === 1 && m.shelfSlot === 1);
+  const upperRowMeds = useMemo(
+    () => [0, 1, 2].map((slot) => bayMeds.find((m) => m.shelfRow === 0 && m.shelfSlot === slot)),
+    [bayMeds]
+  );
+  const lowerRowMeds = useMemo(
+    () => [0, 1, 2].map((slot) => bayMeds.find((m) => m.shelfRow === 1 && m.shelfSlot === slot)),
+    [bayMeds]
+  );
 
   const headerTex = useMemo(
     () => getBayHeaderTexture(meta.code, meta.title, meta.subtitle, meta.accentColor),
     [meta.code, meta.title, meta.subtitle, meta.accentColor]
   );
 
-  const upperLeftTex = useMemo(
+  const upperPlaqueTextures = useMemo(
     () =>
-      getShelfItemPlaqueTexture(
-        upperLeft?.name ?? 'OTC 01',
-        `$${(upperLeft?.price ?? 0).toFixed(2)}`,
-        meta.accentColor
+      upperRowMeds.map((med, i) =>
+        getShelfItemPlaqueTexture(
+          med?.name ?? `OTC 0${i + 1}`,
+          `$${(med?.price ?? 0).toFixed(2)}`,
+          meta.accentColor
+        )
       ),
-    [upperLeft, meta.accentColor]
+    [upperRowMeds, meta.accentColor]
   );
 
-  const upperRightTex = useMemo(
+  const lowerPlaqueTextures = useMemo(
     () =>
-      getShelfItemPlaqueTexture(
-        upperRight?.name ?? 'OTC 02',
-        `$${(upperRight?.price ?? 0).toFixed(2)}`,
-        meta.accentColor
+      lowerRowMeds.map((med, i) =>
+        getShelfItemPlaqueTexture(
+          med?.name ?? `OTC 0${i + 4}`,
+          `$${(med?.price ?? 0).toFixed(2)}`,
+          meta.accentColor
+        )
       ),
-    [upperRight, meta.accentColor]
-  );
-
-  const lowerLeftTex = useMemo(
-    () =>
-      getShelfItemPlaqueTexture(
-        lowerLeft?.name ?? 'OTC 03',
-        `$${(lowerLeft?.price ?? 0).toFixed(2)}`,
-        meta.accentColor
-      ),
-    [lowerLeft, meta.accentColor]
-  );
-
-  const lowerRightTex = useMemo(
-    () =>
-      getShelfItemPlaqueTexture(
-        lowerRight?.name ?? 'OTC 04',
-        `$${(lowerRight?.price ?? 0).toFixed(2)}`,
-        meta.accentColor
-      ),
-    [lowerRight, meta.accentColor]
+    [lowerRowMeds, meta.accentColor]
   );
 
   const { width, height, depth } = transform;
@@ -382,15 +370,15 @@ const PharmacyShelfBay: React.FC<{
         })}
       </group>
 
-      {/* Two Brass-Trimmed Honed Limestone Shelf Decks + Crisp 1:1 Retail Price Plaques */}
+      {/* Two Brass-Trimmed Honed Limestone Shelf Decks + 3 Equal-Column Retail Price Plaques */}
       {[
-        { y: 0.145, leftTex: upperLeftTex, rightTex: upperRightTex },
-        { y: -0.355, leftTex: lowerLeftTex, rightTex: lowerRightTex },
-      ].map(({ y, leftTex, rightTex }, idx) => {
-        const plaqueW = 0.84;
-        const plaqueH = 0.056; // Exact 15:1 ratio matching 1500x100 high-DPI CanvasTexture
+        { y: 0.145, plaqueTextures: upperPlaqueTextures },
+        { y: -0.355, plaqueTextures: lowerPlaqueTextures },
+      ].map(({ y, plaqueTextures }, idx) => {
+        const colSpacing = width * 0.322;
+        const plaqueW = width > 2.5 ? 0.74 : 0.68;
+        const plaqueH = 0.052; // Crisp ~14:1 ratio matching 1400x100 high-DPI CanvasTexture
         const frontZ = (depth - 0.01) / 2;
-        const spread = width * 0.24;
 
         return (
           <group key={idx} position={[0, y, 0.01]}>
@@ -409,32 +397,33 @@ const PharmacyShelfBay: React.FC<{
               />
             </RoundedBox>
 
-            {/* Architectural 0.062m Recessed Retail Front Price-Tag Rail Lip (flush with deck top) */}
+            {/* Architectural 0.060m Recessed Retail Front Price-Tag Rail Lip (flush with deck top) */}
             <RoundedBox
-              args={[width - 0.024, 0.062, 0.012]}
+              args={[width - 0.024, 0.06, 0.012]}
               radius={0.003}
               smoothness={2}
-              position={[0, -0.017, frontZ - 0.002]}
+              position={[0, -0.016, frontZ - 0.002]}
               castShadow
               receiveShadow
             >
               <meshStandardMaterial color="#CFC6B7" roughness={0.46} metalness={0.06} />
             </RoundedBox>
             {/* Subtle Satin Antique Brass Bottom Accent Edge on Price Rail */}
-            <mesh position={[0, -0.048, frontZ + 0.004]}>
+            <mesh position={[0, -0.046, frontZ + 0.004]}>
               <boxGeometry args={[width - 0.03, 0.0035, 0.004]} />
               <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
             </mesh>
 
-            {/* Left & Right Crisp 1:1 High-DPI Warm-Ivory Retail Label Plaques (Zero Stretch) */}
-            <mesh position={[-spread, -0.017, frontZ + 0.0055]}>
-              <planeGeometry args={[plaqueW, plaqueH]} />
-              <meshStandardMaterial map={leftTex} roughness={0.55} metalness={0.02} />
-            </mesh>
-            <mesh position={[spread, -0.017, frontZ + 0.0055]}>
-              <planeGeometry args={[plaqueW, plaqueH]} />
-              <meshStandardMaterial map={rightTex} roughness={0.55} metalness={0.02} />
-            </mesh>
+            {/* 3 Equal-Column Crisp Warm-Ivory Retail Label Plaques (Left, Center, Right) */}
+            {plaqueTextures.map((tex, slotIdx) => (
+              <mesh
+                key={slotIdx}
+                position={[(slotIdx - 1) * colSpacing, -0.016, frontZ + 0.0055]}
+              >
+                <planeGeometry args={[plaqueW, plaqueH]} />
+                <meshStandardMaterial map={tex} roughness={0.55} metalness={0.02} />
+              </mesh>
+            ))}
 
             {/* Architectural 3000K Warm Recessed Under-Shelf Cove Light Strip */}
             <mesh position={[0, -0.018, depth / 2 - 0.055]}>

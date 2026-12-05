@@ -97,6 +97,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Fever, headache, aches',
     description: 'Gentle rapid-release antipyretic and analgesic formulated for fever reduction and tension headaches.',
     dimensions: [0.148, 0.192, 0.068],
+    silhouette: 'carton-bottle-amber',
     palette: {
       base: '#F6F1E7', // Warm apothecary cream
       band: '#C85A3F', // Terracotta / Vermilion
@@ -128,6 +129,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Migraine, strain, inflammation',
     description: 'Targeted anti-inflammatory relief for migraines, muscular strain, and acute inflammatory discomfort.',
     dimensions: [0.165, 0.148, 0.065],
+    silhouette: 'carton-double',
     palette: {
       base: '#F4EEE4',
       band: '#9E4234', // Warm Rust
@@ -145,6 +147,38 @@ export const MEDICINES: Medicine[] = [
     },
   },
   {
+    id: 'menthol-rub-balm',
+    sku: 'D01-RLF-05',
+    name: 'Menthol Rub Balm',
+    genericName: 'Levomenthol & Eucalyptus',
+    dosage: '50 g • Balm',
+    form: 'Aromatic Balm Tin',
+    bay: 'relief',
+    shelfRow: 0,
+    shelfSlot: 2,
+    price: 8.5,
+    keywords: ['muscle', 'ache', 'aches', 'chest', 'congestion', 'balm', 'menthol', 'rub', 'sore', 'tension', 'stiff'],
+    indicationSummary: 'Muscle ache, chest ease',
+    description: 'Concentrated botanical menthol and eucalyptus vapor balm in a matte apothecary tin for muscular tension and clear breathing.',
+    dimensions: [0.132, 0.138, 0.068],
+    silhouette: 'tin-balm',
+    palette: {
+      base: '#1E1D1B',
+      band: '#BFA065',
+      accent: '#C85A3F',
+      text: '#F5F2EB',
+      muted: '#A8A196',
+    },
+    cardTheme: {
+      bg: '#161615',
+      bezel: '#2B2A28',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '50 G',
+    },
+  },
+  {
     id: 'cetirizine-10',
     sku: 'D01-RLF-03',
     name: 'Cetirizine 10',
@@ -159,6 +193,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Allergy, sneezing, sinus',
     description: 'Once-daily second-generation antihistamine providing 24-hour clarity against seasonal allergens.',
     dimensions: [0.138, 0.178, 0.062],
+    silhouette: 'carton-bottle-cream',
     palette: {
       base: '#C85A3F', // Bold full-bleed Terracotta box with cream band
       band: '#F5EFE5',
@@ -190,6 +225,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Reflux, heartburn, acidity',
     description: 'Delayed-release proton pump inhibitor designed for frequent acid reflux and nocturnal heartburn.',
     dimensions: [0.152, 0.168, 0.072],
+    silhouette: 'carton-bottle-emerald',
     palette: {
       base: '#F5EFE4',
       band: '#B64E38', // Warm Vermilion-Rust
@@ -204,6 +240,38 @@ export const MEDICINES: Medicine[] = [
       mode: 'dark',
       foilTone: 'pearl',
       strengthShort: '20 MG',
+    },
+  },
+  {
+    id: 'herbal-lozenges-24',
+    sku: 'D01-RLF-06',
+    name: 'Herbal Lozenges 24',
+    genericName: 'Thyme, Honey & Menthol',
+    dosage: '24 Pastilles',
+    form: 'Botanical Pastilles',
+    bay: 'relief',
+    shelfRow: 1,
+    shelfSlot: 2,
+    price: 6.2,
+    keywords: ['throat', 'sore throat', 'cough', 'dry cough', 'lozenge', 'lozenges', 'pastilles', 'voice', 'cold', 'herbal'],
+    indicationSummary: 'Sore throat, dry cough',
+    description: 'Slow-dissolving alpine thyme and eucalyptus honey pastilles crafted to soothe scratchy throats and dry cough.',
+    dimensions: [0.128, 0.168, 0.052],
+    silhouette: 'tin-lozenge',
+    palette: {
+      base: '#9E3B2E',
+      band: '#F5EFE4',
+      accent: '#D4943A',
+      text: '#FAF6F0',
+      muted: '#EACBC3',
+    },
+    cardTheme: {
+      bg: '#9E3B2E',
+      bezel: '#B84D3E',
+      text: '#FAF7F2',
+      mode: 'dark',
+      foilTone: 'gold',
+      strengthShort: '24 PACK',
     },
   },
 
@@ -223,6 +291,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Dry cough, throat',
     description: 'Soothing antitussive formulation that quiets persistent dry cough without heavy daytime sedation.',
     dimensions: [0.118, 0.235, 0.088],
+    silhouette: 'bottle-syrup',
     palette: {
       base: '#9E4234', // Rich warm rust cough elixir box
       band: '#F5EFE4',
@@ -254,6 +323,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Immunity, mood, fatigue',
     description: 'Cold-pressed cholecalciferol suspended in organic MCT oil for optimal daily immune and mood support.',
     dimensions: [0.13, 0.205, 0.082],
+    silhouette: 'carton-bottle-amber',
     palette: {
       base: '#F6F1E7',
       band: '#D4943A', // Warm Ochre / Honey Amber
@@ -271,6 +341,38 @@ export const MEDICINES: Medicine[] = [
     },
   },
   {
+    id: 'melatonin-drops',
+    sku: 'D01-DLY-09',
+    name: 'Melatonin Drops',
+    genericName: 'Liquid Melatonin Botanical',
+    dosage: '30 ml • 1 mg/drop',
+    form: 'Sublingual Dropper',
+    bay: 'daily',
+    shelfRow: 0,
+    shelfSlot: 2,
+    price: 12.4,
+    keywords: ['melatonin', 'sleep', 'insomnia', 'jet lag', 'rest', 'night', 'drops', 'circadian', 'tincture'],
+    indicationSummary: 'Sleep onset, jet lag',
+    description: 'Precision-dosed botanical melatonin tincture with calibrated glass pipette for rapid sleep onset and circadian reset.',
+    dimensions: [0.106, 0.194, 0.064],
+    silhouette: 'bottle-dropper',
+    palette: {
+      base: '#191817',
+      band: '#D4AE6A',
+      accent: '#BFA065',
+      text: '#F5F2EB',
+      muted: '#A39B8F',
+    },
+    cardTheme: {
+      bg: '#141414',
+      bezel: '#272624',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '30 ML',
+    },
+  },
+  {
     id: 'magnesium-pure',
     sku: 'D01-DLY-07',
     name: 'Magnesium Pure',
@@ -285,6 +387,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Sleep, stress, recovery',
     description: 'High-bioavailability chelated magnesium glycinate crafted for evening nervous system restoration and deep sleep.',
     dimensions: [0.136, 0.202, 0.084],
+    silhouette: 'carton-bottle-emerald',
     palette: {
       base: '#1E4335', // Deep Apothecary Forest Green
       band: '#F4EFE5',
@@ -316,6 +419,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Immunity, defense, recovery',
     description: 'Precision-balanced zinc picolinate paired with trace copper to fortify cellular defense and recovery.',
     dimensions: [0.128, 0.195, 0.078],
+    silhouette: 'carton-bottle-amber',
     palette: {
       base: '#F5F0E6',
       band: '#5E7F6B', // Botanical Sage
@@ -330,6 +434,38 @@ export const MEDICINES: Medicine[] = [
       mode: 'dark',
       foilTone: 'pearl',
       strengthShort: '25 MG',
+    },
+  },
+  {
+    id: 'omega-3-pure',
+    sku: 'D01-DLY-10',
+    name: 'Omega-3 Pure',
+    genericName: 'EPA / DHA Marine Lipids',
+    dosage: '1000 mg • 60 Softgels',
+    form: 'Distilled Softgels',
+    bay: 'daily',
+    shelfRow: 1,
+    shelfSlot: 2,
+    price: 16.8,
+    keywords: ['omega', 'omega-3', 'fish oil', 'heart', 'focus', 'brain', 'vitality', 'daily', 'vitamin', 'vitamins'],
+    indicationSummary: 'Heart, focus, daily vitality',
+    description: 'Molecularly distilled wild Nordic EPA & DHA softgels formulated for cardiovascular clarity and daily cognitive focus.',
+    dimensions: [0.132, 0.198, 0.078],
+    silhouette: 'carton-bottle-amber',
+    palette: {
+      base: '#F6F0E4',
+      band: '#DFAC3E',
+      accent: '#B68524',
+      text: '#1D1914',
+      muted: '#6E6352',
+    },
+    cardTheme: {
+      bg: '#E6B84C',
+      bezel: '#F0C968',
+      text: '#161411',
+      mode: 'light',
+      foilTone: 'gold',
+      strengthShort: '1000 MG',
     },
   },
 
@@ -349,6 +485,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Dehydration, fatigue, balance',
     description: 'Clinical-ratio sodium, potassium, and citrate sachets for rapid cellular rehydration.',
     dimensions: [0.165, 0.162, 0.07],
+    silhouette: 'carton-double',
     palette: {
       base: '#F5F1E8',
       band: '#D4943A', // Warm Honey Citrus Ochre
@@ -380,6 +517,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Blisters, cuts, scrapes',
     description: 'Breathable waterproof hydrocolloid dressings engineered to accelerate clean epidermal healing.',
     dimensions: [0.155, 0.195, 0.048],
+    silhouette: 'carton-double',
     palette: {
       base: '#F4F0E7',
       band: '#2E5A88', // Clinical Cobalt / Slate Blue
@@ -397,6 +535,38 @@ export const MEDICINES: Medicine[] = [
     },
   },
   {
+    id: 'arnica-repair-gel',
+    sku: 'D01-AID-13',
+    name: 'Arnica Repair Gel',
+    genericName: 'Arnica Montana 10%',
+    dosage: '40 g • Cooling Gel',
+    form: 'Aluminum Tube',
+    bay: 'firstaid',
+    shelfRow: 0,
+    shelfSlot: 2,
+    price: 9.6,
+    keywords: ['arnica', 'bruise', 'bruises', 'sore', 'soreness', 'sprain', 'recovery', 'gel', 'ointment', 'muscle', 'bump', 'first aid'],
+    indicationSummary: 'Bruises, soreness, recovery',
+    description: 'Fast-absorbing alpine arnica cooling gel in a brushed aluminum apothecary tube to calm bruises and post-impact soreness.',
+    dimensions: [0.146, 0.158, 0.056],
+    silhouette: 'tube-ointment',
+    palette: {
+      base: '#284C72',
+      band: '#F4F0E7',
+      accent: '#7CA3C8',
+      text: '#F7F5F0',
+      muted: '#C2D5E6',
+    },
+    cardTheme: {
+      bg: '#26486B',
+      bezel: '#355E88',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '40 G',
+    },
+  },
+  {
     id: 'antiseptic-mist',
     sku: 'D01-AID-11',
     name: 'Antiseptic Mist',
@@ -411,6 +581,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Abrasions, cuts, cleansing',
     description: 'Alcohol-free micro-mist antiseptic spray for gentle, thorough cleansing of minor abrasions.',
     dimensions: [0.108, 0.225, 0.072],
+    silhouette: 'bottle-spray',
     palette: {
       base: '#3D7A74', // Soft Eucalyptus Teal
       band: '#F5F0E6',
@@ -442,6 +613,7 @@ export const MEDICINES: Medicine[] = [
     indicationSummary: 'Congestion, sinus, dryness',
     description: 'Sterile micro-diffused isotonic sea water mist to clear nasal passages and hydrate dry sinuses.',
     dimensions: [0.108, 0.22, 0.072],
+    silhouette: 'bottle-spray',
     palette: {
       base: '#2E5A88', // Clinical Cobalt Blue
       band: '#F5F1E8',
@@ -456,6 +628,38 @@ export const MEDICINES: Medicine[] = [
       mode: 'dark',
       foilTone: 'pearl',
       strengthShort: '50 ML',
+    },
+  },
+  {
+    id: 'sterile-gauze-kit',
+    sku: 'D01-AID-14',
+    name: 'Sterile Gauze Kit',
+    genericName: 'Woven Cotton Bandages',
+    dosage: '6 Rolls • Woven Cotton',
+    form: 'Sterile Dressing Kit',
+    bay: 'firstaid',
+    shelfRow: 1,
+    shelfSlot: 2,
+    price: 7.5,
+    keywords: ['gauze', 'bandage', 'bandages', 'wound', 'dressing', 'cut', 'wrap', 'cotton', 'sterile', 'protection', 'first aid'],
+    indicationSummary: 'Wound dressing, protection',
+    description: 'Breathable hospital-grade woven cotton gauze rolls sealed individually for clean wound dressing and secure compression.',
+    dimensions: [0.174, 0.168, 0.076],
+    silhouette: 'carton-wide',
+    palette: {
+      base: '#EAE6DD',
+      band: '#4C565E',
+      accent: '#2E5A88',
+      text: '#181817',
+      muted: '#66645F',
+    },
+    cardTheme: {
+      bg: '#CBCBC6',
+      bezel: '#DCDCD6',
+      text: '#151514',
+      mode: 'light',
+      foilTone: 'pearl',
+      strengthShort: '6 ROLLS',
     },
   },
 ];

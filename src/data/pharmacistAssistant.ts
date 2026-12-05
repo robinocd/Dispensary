@@ -43,6 +43,18 @@ const DOSAGE_GUIDANCE: Record<string, string> = {
     'Hold 5–10 cm from the minor cut or scrape and spray 2–3 times. It is alcohol-free and sting-free—allow it to air-dry before dressing.',
   'saline-nasal-mist':
     'Spray 1–2 gentle mists into each nostril up to 4–6 times daily as needed to clear congestion and hydrate dry nasal passages.',
+  'menthol-rub-balm':
+    'Massage a pea-sized amount gently onto sore muscles, temples, or chest up to 3 times daily. Avoid broken skin and eyes.',
+  'herbal-lozenges-24':
+    'Dissolve 1 pastille slowly in the mouth every 2–3 hours as needed for throat comfort, up to 8 pastilles daily.',
+  'melatonin-drops':
+    'Place 1–2 drops (1–2 mg) under the tongue 30 minutes before bedtime for calm sleep onset or jet lag recovery.',
+  'omega-3-pure':
+    'Take 2 softgels (1000 mg EPA/DHA) daily with a meal to support cardiovascular clarity and sustained focus.',
+  'arnica-repair-gel':
+    'Apply a thin layer to bruised or sore areas 2–3 times daily and let absorb. For external intact skin only.',
+  'sterile-gauze-kit':
+    'Clean the wound first with Antiseptic Mist, then wrap 2–3 smooth layers of sterile woven gauze without restricting circulation.',
 };
 
 const RX_ONLY_TERMS = [
@@ -141,8 +153,8 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
 
   if (q.includes('melatonin')) {
     return {
-      text: "We don't carry standalone Melatonin, as many guests prefer avoiding morning grogginess. Our Magnesium Pure (chelated glycinate 400 mg) is our most popular non-habit-forming formulation for deep evening calm.",
-      dispenseItems: [byId('magnesium-pure')],
+      text: 'We carry Melatonin Drops (30 ml · 1 mg/drop) with a calibrated glass pipette for rapid sleep onset and jet lag, which pairs well with Magnesium Pure for deeper overnight rest.',
+      dispenseItems: [byId('melatonin-drops'), byId('magnesium-pure')],
     };
   }
 
@@ -191,8 +203,8 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
 
   if (q.includes('band-aid') || q.includes('bandaid') || q.includes('neosporin') || q.includes('ointment')) {
     return {
-      text: 'Instead of heavy ointments, we stock a cleaner two-step protocol: sting-free Antiseptic Mist (Chlorhexidine 0.2%) followed by breathable waterproof Hydrocolloid Strips.',
-      dispenseItems: [byId('antiseptic-mist'), byId('hydrocolloid-strips')],
+      text: 'For clean wound care we pair sting-free Antiseptic Mist with waterproof Hydrocolloid Strips or our Sterile Gauze Kit—and Arnica Repair Gel for bruises and soreness.',
+      dispenseItems: [byId('antiseptic-mist'), byId('hydrocolloid-strips'), byId('sterile-gauze-kit')],
     };
   }
 
@@ -228,12 +240,13 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
   const hasHeadacheOrFever = /(headache|fever|temperature|ache|flu)/.test(q);
   const hasMigraineOrInflam = /(migraine|muscle|strain|back|cramps|sore|swelling|inflammation|pain)/.test(q);
   const hasColdOrNose = /(cold|blocked|congestion|stuffy|sinus|nose|nasal|runny)/.test(q);
-  const hasCough = /(cough|throat|chest)/.test(q);
+  const hasCough = /(cough|throat|chest|lozenge|pastille)/.test(q);
   const hasAllergy = /(allergy|allergies|sneez|hayfever|pollen|itch|hives)/.test(q);
-  const hasSleepOrStress = /(sleep|insomnia|stress|anxi|restless|calm|wake)/.test(q);
-  const hasVitaminsOrImmunity = /(vitamin|daily|immun|fatigue|tired|energy|defense|supplement)/.test(q);
+  const hasSleepOrStress = /(sleep|insomnia|stress|anxi|restless|calm|wake|jet lag)/.test(q);
+  const hasVitaminsOrImmunity = /(vitamin|daily|immun|fatigue|tired|energy|defense|supplement|omega|focus|heart)/.test(q);
   const hasDehydration = /(dehydrat|hangover|electrolyte|sports|dizzy|hydration)/.test(q);
-  const hasWound = /(cut|blister|wound|scrape|burn|abrasion|bleed|first aid)/.test(q);
+  const hasWound = /(cut|blister|wound|scrape|burn|abrasion|bleed|first aid|gauze|bandage)/.test(q);
+  const hasBruiseOrRub = /(bruise|arnica|sprain|bump|rub|menthol|balm|stiff)/.test(q);
 
   // Special clinical pairing: headache/pain + acidity -> explicitly choose Paracetamol (stomach-safe) + Omeprazole!
   if (hasAcidity && (hasHeadacheOrFever || hasMigraineOrInflam)) {
@@ -276,8 +289,23 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
   }
 
   if (hasCough) {
-    picks.push(byId('dextro-calm-syrup'));
-    reasons.push('Dextro-Calm Syrup to quiet persistent dry cough without heavy drowsiness');
+    if (q.includes('throat') || q.includes('lozenge')) {
+      picks.push(byId('herbal-lozenges-24'), byId('dextro-calm-syrup'));
+      reasons.push('Herbal Lozenges 24 for immediate throat comfort alongside Dextro-Calm Syrup');
+    } else {
+      picks.push(byId('dextro-calm-syrup'), byId('herbal-lozenges-24'));
+      reasons.push('Dextro-Calm Syrup to quiet persistent dry cough paired with Herbal Lozenges 24');
+    }
+  }
+
+  if (hasBruiseOrRub) {
+    if (q.includes('bruise') || q.includes('arnica') || q.includes('sprain') || q.includes('bump')) {
+      picks.push(byId('arnica-repair-gel'));
+      reasons.push('Arnica Repair Gel for rapid cooling bruise and soreness recovery');
+    } else {
+      picks.push(byId('menthol-rub-balm'));
+      reasons.push('Menthol Rub Balm for soothing muscular and chest relief');
+    }
   }
 
   if (hasAllergy) {
@@ -297,13 +325,18 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
   }
 
   if (hasSleepOrStress) {
-    picks.push(byId('magnesium-pure'));
-    reasons.push('Magnesium Pure (glycinate 400 mg) to relax the nervous system before bed');
+    picks.push(byId('melatonin-drops'), byId('magnesium-pure'));
+    reasons.push('Melatonin Drops (1 mg/drop) for fast sleep onset paired with Magnesium Pure for deep overnight calm');
   }
 
   if (hasVitaminsOrImmunity) {
-    picks.push(byId('vitamin-d3-2000'), byId('zinc-complex'));
-    reasons.push('Vitamin D3 2000 in organic MCT oil paired with Zinc Complex for daily immune and mood resilience');
+    if (q.includes('omega') || q.includes('heart') || q.includes('focus')) {
+      picks.push(byId('omega-3-pure'), byId('vitamin-d3-2000'));
+      reasons.push('Omega-3 Pure for heart and cognitive vitality alongside Vitamin D3 2000');
+    } else {
+      picks.push(byId('vitamin-d3-2000'), byId('zinc-complex'), byId('omega-3-pure'));
+      reasons.push('Vitamin D3 2000, Zinc Complex, and Omega-3 Pure for complete daily immune and vitality support');
+    }
   }
 
   if (hasDehydration) {
@@ -312,8 +345,13 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
   }
 
   if (hasWound) {
-    picks.push(byId('antiseptic-mist'), byId('hydrocolloid-strips'));
-    reasons.push('sting-free Antiseptic Mist to cleanse and waterproof Hydrocolloid Strips to seal and heal');
+    if (q.includes('gauze') || q.includes('bandage') || q.includes('wrap')) {
+      picks.push(byId('sterile-gauze-kit'), byId('antiseptic-mist'));
+      reasons.push('Sterile Gauze Kit paired with sting-free Antiseptic Mist');
+    } else {
+      picks.push(byId('antiseptic-mist'), byId('hydrocolloid-strips'), byId('sterile-gauze-kit'));
+      reasons.push('sting-free Antiseptic Mist to cleanse and Hydrocolloid Strips or Sterile Gauze Kit to protect');
+    }
   }
 
   const uniquePicks = uniqueMedicines(picks).slice(0, 3);
@@ -340,7 +378,7 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
 
   // 8. Fallback for unrecognized / out-of-stock item query
   return {
-    text: "That specific item isn't in our current 12-formulation OTC dispensary. If you tell me the symptom you're treating—such as pain, sleep, allergy, digestion, or daily immunity—I can dispense our closest in-stock match.",
+    text: "That specific item isn't in our current 18-formulation OTC dispensary. If you tell me the symptom you're treating—such as pain, sleep, allergy, digestion, or daily immunity—I can dispense our closest in-stock match.",
     dispenseItems: [byId('paracetamol-500'), byId('vitamin-d3-2000')],
   };
 }

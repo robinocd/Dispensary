@@ -859,18 +859,18 @@ export function getPillBottleLabelTexture(variant: number): THREE.CanvasTexture 
 }
 
 /**
- * Exact 1:1 Aspect-Ratio Individual Shelf Retail Price-Tag Plaque Texture
- * Matches a 0.84m x 0.056m (15:1) physical shelf plaque at ultra-high DPI (1500 x 100 px)
- * with anisotropy = 16 so Inter typography has ZERO horizontal stretching or vertical squashing.
+ * Exact 1:1 Aspect-Ratio Individual Shelf Retail Price-Tag Plaque Texture (3-Column Boutique Layout)
+ * Matches a ~0.72m x 0.052m (~14:1) physical shelf plaque at ultra-high DPI (1400 x 100 px)
+ * with anisotropy = 16 so Inter typography has ZERO horizontal stretching, clipping, or wrapping.
  */
 export function getShelfItemPlaqueTexture(
   name: string,
   price: string,
   accentColor: string
 ): THREE.CanvasTexture {
-  const W = 1500;
+  const W = 1400;
   const H = 100;
-  const tex = createTextTexture(`shelf-plaque-1to1-${name}-${price}`, W, H, (ctx) => {
+  const tex = createTextTexture(`shelf-plaque-3col-${name}-${price}`, W, H, (ctx) => {
     // Matte warm-ivory retail label plaque (#F4EFE5)
     ctx.fillStyle = '#F4EFE5';
     ctx.fillRect(0, 0, W, H);
@@ -882,20 +882,21 @@ export function getShelfItemPlaqueTexture(
 
     // Crisp category color accent bar on the left
     ctx.fillStyle = accentColor;
-    ctx.fillRect(28, 22, 18, H - 44);
+    ctx.fillRect(24, 22, 16, H - 44);
 
-    // Left-aligned uppercase product name in crisp Inter (never stretched)
+    // Left-aligned uppercase product name in crisp Inter (sized cleanly so long names never collide)
     ctx.fillStyle = '#1B1917';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = `600 46px ${INTER_FONT}`;
-    ctx.fillText(name.toUpperCase(), 74, H / 2 + 2);
+    const fontSize = name.length > 16 ? 38 : 42;
+    ctx.font = `600 ${fontSize}px ${INTER_FONT}`;
+    ctx.fillText(name.toUpperCase(), 62, H / 2 + 2);
 
     // Right-aligned tabular price in crisp Inter
     ctx.fillStyle = '#4A453E';
     ctx.textAlign = 'right';
-    ctx.font = `500 44px ${INTER_FONT}`;
-    ctx.fillText(price, W - 36, H / 2 + 2);
+    ctx.font = `500 40px ${INTER_FONT}`;
+    ctx.fillText(price, W - 30, H / 2 + 2);
   });
   tex.anisotropy = 16;
   return tex;

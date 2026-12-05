@@ -112,7 +112,8 @@ export const ZONE_CAMERAS: Record<ZoneId, CameraPreset> = {
 };
 
 /**
- * Computes world-space position & rotation for a medicine box resting on its recessed shelf bay.
+ * Computes world-space position & rotation for a medicine retail grouping resting on its recessed shelf bay.
+ * 3 evenly spaced columns per tier: shelfSlot 0 (left), 1 (center), 2 (right).
  */
 export function getShelfMedicineWorldTransform(med: Medicine): {
   position: [number, number, number];
@@ -120,9 +121,9 @@ export function getShelfMedicineWorldTransform(med: Medicine): {
 } {
   const bay = BAY_TRANSFORMS[med.bay];
   const localY = (med.shelfRow === 0 ? 0.16 : -0.34) + med.dimensions[1] / 2 + 0.015;
-  const spread = bay.width * 0.24;
-  const localX = med.shelfSlot === 0 ? -spread : spread;
-  const localZ = 0.06;
+  const colSpacing = bay.width * 0.322;
+  const localX = (med.shelfSlot - 1) * colSpacing;
+  const localZ = 0.058;
 
   const cos = Math.cos(bay.rotationY);
   const sin = Math.sin(bay.rotationY);

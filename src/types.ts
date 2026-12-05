@@ -11,6 +11,19 @@ export interface MedicineCardTheme {
   strengthShort: string;
 }
 
+export type PackagingSilhouette =
+  | 'carton-double'
+  | 'carton-bottle-amber'
+  | 'carton-bottle-emerald'
+  | 'carton-bottle-cream'
+  | 'bottle-syrup'
+  | 'bottle-dropper'
+  | 'bottle-spray'
+  | 'tin-balm'
+  | 'tin-lozenge'
+  | 'tube-ointment'
+  | 'carton-wide';
+
 export interface Medicine {
   id: string;
   sku: string;
@@ -20,13 +33,15 @@ export interface Medicine {
   form: string;
   bay: ShelfBayId;
   shelfRow: 0 | 1; // 0 = upper shelf, 1 = lower shelf
-  shelfSlot: 0 | 1; // 0 = left slot, 1 = right slot
+  shelfSlot: 0 | 1 | 2; // 0 = left, 1 = center, 2 = right
   price: number;
   keywords: string[];
   indicationSummary: string;
   description: string;
   /** Physical 3D box dimensions in meters [width, height, depth] */
   dimensions: [number, number, number];
+  /** Authentic retail silhouette companion beside the carton */
+  silhouette: PackagingSilhouette;
   /** Packaging palette for luxury apothecary variety */
   palette: {
     base: string;
