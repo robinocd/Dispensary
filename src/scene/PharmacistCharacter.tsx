@@ -7,7 +7,8 @@ import { PROPS } from './layout';
 
 const MODEL_URL = '/models/pharmacist.glb';
 const DRACO_PATH = '/draco/';
-const TARGET_HUMAN_HEIGHT = 1.72;
+const TARGET_HUMAN_HEIGHT = 2.05;
+const BASE_OPERATOR_Z = PROPS.operator[2] + 0.18; // Step naturally closer to inner edge of counter (-1.10)
 
 interface PharmacistCharacterProps {
   phase: OperatorPhase;
@@ -117,21 +118,21 @@ const PharmacistModel: React.FC<PharmacistCharacterProps> = ({
     if (rootRef.current) {
       let targetRotY = 0;
       let targetRotX = 0;
-      let targetZ = PROPS.operator[2];
+      let targetZ = BASE_OPERATOR_Z;
 
       if (phase === 'fetching') {
         // Smooth gentle turn toward the back prescription drawers
         targetRotY = Math.PI * 0.82;
         targetRotX = -0.02;
-        targetZ = PROPS.operator[2] - 0.34;
+        targetZ = BASE_OPERATOR_Z - 0.34;
       } else if (phase === 'listening') {
         targetRotY = 0.08;
         targetRotX = 0.03;
-        targetZ = PROPS.operator[2] + 0.05;
+        targetZ = BASE_OPERATOR_Z + 0.05;
       } else if (phase === 'presenting') {
         targetRotY = -0.05;
         targetRotX = 0.04;
-        targetZ = PROPS.operator[2] + 0.07;
+        targetZ = BASE_OPERATOR_Z + 0.07;
       } else {
         targetRotY = Math.sin(t * 0.38) * 0.035;
       }
@@ -145,7 +146,7 @@ const PharmacistModel: React.FC<PharmacistCharacterProps> = ({
   return (
     <group
       ref={rootRef}
-      position={[PROPS.operator[0], PROPS.operator[1], PROPS.operator[2]]}
+      position={[PROPS.operator[0], PROPS.operator[1], BASE_OPERATOR_Z]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -166,8 +167,8 @@ const PharmacistModel: React.FC<PharmacistCharacterProps> = ({
       </group>
 
       {showLabels && hovered && (
-        <Html position={[0, 1.84, 0.12]} center distanceFactor={3.8} style={{ pointerEvents: 'none' }}>
-          <div className="whitespace-nowrap rounded-full border border-white/15 bg-[#0F1110]/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-xl shadow-xl">
+        <Html position={[0, 2.18, 0.12]} center distanceFactor={3.8} style={{ pointerEvents: 'none' }}>
+          <div className="whitespace-nowrap rounded-[10px] border border-white/[0.16] bg-[#141210]/85 px-3 py-1.5 text-[11px] font-medium tracking-[-0.01em] text-[#F7F4EC] backdrop-blur-xl shadow-xl">
             Talk to Pharmacist
           </div>
         </Html>
