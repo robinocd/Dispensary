@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, MessageCircle, PenLine, Volume2, VolumeX } from 'lucide-react';
+import { Bell, MessageCircle, PenLine, ShoppingBag, Volume2, VolumeX } from 'lucide-react';
 import { ZONES } from '../data/medicines';
 import { OperatorPhase, PrinterStatus, ZoneId } from '../types';
 
@@ -275,7 +275,7 @@ export const HUD: React.FC<HUDProps> = ({
             }`}
           >
             <MessageCircle
-              className={`h-[14px] w-[14px] ${chatOpen ? 'text-[#D4AE6A]' : 'text-[#F2EFE8]/75'}`}
+              className={`h-[14px] w-[14px] stroke-[1.5] ${chatOpen ? 'text-[#D4AE6A]' : 'text-[#F2EFE8]/75'}`}
             />
             <span>Ask Pharmacist</span>
           </button>
@@ -310,13 +310,13 @@ export const HUD: React.FC<HUDProps> = ({
                 >
                   {readyToRing ? (
                     <>
-                      <Bell className="h-[14px] w-[14px] text-[#D4AE6A]" />
+                      <Bell className="h-[14px] w-[14px] stroke-[1.5] text-[#D4AE6A]" />
                       <span>Ring Bell</span>
                     </>
                   ) : (
                     <>
                       <PenLine
-                        className={`h-[14px] w-[14px] ${
+                        className={`h-[14px] w-[14px] stroke-[1.5] ${
                           noteModalOpen ? 'text-[#D4AE6A]' : 'text-[#F2EFE8]/75'
                         }`}
                       />
@@ -332,12 +332,17 @@ export const HUD: React.FC<HUDProps> = ({
           <button
             type="button"
             onClick={onOpenCheckout}
-            className={`flex h-11 items-center gap-2.5 rounded-[16px] bg-gradient-to-b pl-4 pr-3 text-[12.5px] font-semibold tracking-[-0.01em] transition-all duration-300 active:scale-[0.97] focus:outline-none ${
+            className={`flex h-11 items-center gap-2 rounded-[16px] bg-gradient-to-b pl-3.5 pr-3 text-[12.5px] font-semibold tracking-[-0.01em] transition-all duration-300 active:scale-[0.97] focus:outline-none ${
               bagCount > 0
                 ? 'from-[#DF5B36] to-[#B53D1E] hover:from-[#EA653F] hover:to-[#C44423] text-[#FAF7F2] border border-[#FFAD94]/35 shadow-[0_8px_24px_rgba(213,80,42,0.42),inset_0_1.5px_0_rgba(255,215,195,0.5),inset_0_-2px_4px_rgba(90,20,8,0.45)]'
                 : 'from-[#F5F2EB] to-[#DCD5C8] hover:from-[#FAF8F3] hover:to-[#E4DDD0] text-[#151412] border border-white/70 shadow-[0_4px_14px_rgba(0,0,0,0.35),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(0,0,0,0.12)]'
             }`}
           >
+            <ShoppingBag
+              className={`h-[14px] w-[14px] shrink-0 stroke-[1.5] ${
+                bagCount > 0 ? 'text-[#FAF7F2]/90' : 'text-[#151412]/80'
+              }`}
+            />
             <span>Checkout</span>
             {bagCount > 0 ? (
               <span className="rounded-[8px] bg-black/25 px-2 py-0.5 text-[11.5px] font-medium tabular-nums text-[#FAF7F2] shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
