@@ -84,6 +84,18 @@ export interface CameraPreset {
 }
 
 /**
+ * Exterior Apothecary Entrance Threshold Shot:
+ * Positioned just outside the smoked-walnut & bronze entrance portal (z = 4.20)
+ * framing the full reception counter, pharmacist, iMac, and backlit DISPENSARY sign
+ * cleanly through the doorway before gliding smoothly into Counter View.
+ */
+export const ENTRANCE_CAMERA: CameraPreset = {
+  position: [0, 1.42, 8.10],
+  target: [0, 1.44, -0.45],
+  fov: 45,
+};
+
+/**
  * Architectural Photography Lens Presets (40° telephoto-architectural FOV):
  * Eliminates wide game-like perspective distortion so the walnut counter, limestone floor
  * reflections, and recessed vitrines feel monumental, calm, and editorial.

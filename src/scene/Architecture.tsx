@@ -581,6 +581,320 @@ const PharmacyShelfBay: React.FC<{
   );
 };
 
+/**
+ * Architectural Exterior Apothecary Entrance Portal & Entry Vestibule:
+ * Replaces the solid front wall at z = ROOM.halfD (4.20) with a deep milled smoked-walnut
+ * and anodized-bronze doorway portal, pivoted open glass-and-bronze entry door leaves with
+ * cylindrical brass pulls, minimalist bronze facade sconces, stone-and-brass threshold, and
+ * a warm honed-limestone exterior vestibule framing the interior counter sightline cleanly.
+ */
+const ExteriorEntrancePortal: React.FC<{
+  plasterTex: THREE.CanvasTexture;
+  walnutTex: THREE.CanvasTexture;
+  walnutRough: THREE.CanvasTexture;
+  stoneRoughness: THREE.CanvasTexture;
+}> = ({ plasterTex, walnutTex, walnutRough, stoneRoughness }) => {
+  const doorW = 2.36;
+  const doorH = 2.52;
+  const jambW = 0.13;
+  const lintelH = 0.14;
+  const wallDepth = 0.36;
+  const wallZ = ROOM.halfD + wallDepth / 2; // 4.38 (inner face 4.20, outer face 4.56)
+  const outerZ = ROOM.halfD + wallDepth; // 4.56
+  const innerZ = ROOM.halfD; // 4.20
+  const halfOuterSpan = ROOM.halfW + 0.2; // 4.50
+  const sidePierW = halfOuterSpan - (doorW / 2 + jambW); // 3.19
+  const sidePierX = doorW / 2 + jambW + sidePierW / 2; // 2.905
+  const upperWallH = ROOM.height - (doorH + lintelH); // 0.94
+  const upperWallY = doorH + lintelH + upperWallH / 2; // 3.13
+
+  const vestibuleDepth = 4.6;
+  const vestibuleCenterZ = innerZ + vestibuleDepth / 2; // 6.50
+
+  return (
+    <group>
+      {/* ===== FRONT FACADE TRAVERTINE PLASTER WALL PIERS & LINTEL (36cm ARCHITECTURAL DEPTH) ===== */}
+      {/* Left Facade Pier */}
+      <mesh position={[-sidePierX, ROOM.height / 2, wallZ]} receiveShadow>
+        <boxGeometry args={[sidePierW, ROOM.height, wallDepth]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+      {/* Right Facade Pier */}
+      <mesh position={[sidePierX, ROOM.height / 2, wallZ]} receiveShadow>
+        <boxGeometry args={[sidePierW, ROOM.height, wallDepth]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+      {/* Upper Transom Wall Above Portal Lintel */}
+      <mesh position={[0, upperWallY, wallZ]} receiveShadow>
+        <boxGeometry args={[doorW + jambW * 2, upperWallH, wallDepth]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+
+      {/* Exterior & Interior Smoked-Walnut + Brushed-Brass Baseboards on Flanking Piers */}
+      {[-1, 1].map((side) => (
+        <React.Fragment key={`base-${side}`}>
+          {/* Exterior Baseboard */}
+          <mesh position={[side * sidePierX, 0.055, outerZ + 0.009]} receiveShadow>
+            <boxGeometry args={[sidePierW, 0.11, 0.018]} />
+            <meshStandardMaterial map={walnutTex} roughnessMap={walnutRough} roughness={0.55} metalness={0.05} />
+          </mesh>
+          <mesh position={[side * sidePierX, 0.112, outerZ + 0.01]}>
+            <boxGeometry args={[sidePierW, 0.005, 0.012]} />
+            <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+          </mesh>
+          {/* Interior Baseboard */}
+          <mesh position={[side * sidePierX, 0.055, innerZ - 0.009]} receiveShadow>
+            <boxGeometry args={[sidePierW, 0.11, 0.018]} />
+            <meshStandardMaterial map={walnutTex} roughnessMap={walnutRough} roughness={0.55} metalness={0.05} />
+          </mesh>
+          <mesh position={[side * sidePierX, 0.112, innerZ - 0.01]}>
+            <boxGeometry args={[sidePierW, 0.005, 0.012]} />
+            <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+          </mesh>
+        </React.Fragment>
+      ))}
+
+      {/* ===== MILLED SMOKED-WALNUT & ANODIZED-BRONZE ENTRANCE PORTAL SURROUND ===== */}
+      {/* Left & Right Deep Smoked-Walnut Portal Jambs */}
+      {[-1, 1].map((side) => (
+        <group key={`jamb-${side}`}>
+          <RoundedBox
+            args={[jambW, doorH + lintelH, wallDepth + 0.04]}
+            radius={0.008}
+            smoothness={3}
+            position={[side * (doorW / 2 + jambW / 2), (doorH + lintelH) / 2, wallZ]}
+            receiveShadow
+          >
+            <meshStandardMaterial
+              map={walnutTex}
+              roughnessMap={walnutRough}
+              color="#A59588"
+              roughness={0.52}
+              metalness={0.06}
+            />
+          </RoundedBox>
+
+          {/* Anodized Dark-Bronze Outer Architectural Casing Collar */}
+          <mesh position={[side * (doorW / 2 + jambW + 0.014), (doorH + lintelH + 0.028) / 2, outerZ + 0.014]}>
+            <boxGeometry args={[0.028, doorH + lintelH + 0.028, 0.028]} />
+            <meshStandardMaterial color="#1F1A16" roughness={0.46} metalness={0.38} />
+          </mesh>
+
+          {/* Inner Brushed Antique Brass Hairline Perimeter Inlay along Jamb Reveal */}
+          <mesh position={[side * (doorW / 2 + 0.003), doorH / 2, outerZ + 0.012]}>
+            <boxGeometry args={[0.006, doorH, 0.008]} />
+            <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.86} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Top Smoked-Walnut Header Lintel */}
+      <RoundedBox
+        args={[doorW + jambW * 2, lintelH, wallDepth + 0.04]}
+        radius={0.008}
+        smoothness={3}
+        position={[0, doorH + lintelH / 2, wallZ]}
+        receiveShadow
+      >
+        <meshStandardMaterial
+          map={walnutTex}
+          roughnessMap={walnutRough}
+          color="#A59588"
+          roughness={0.52}
+          metalness={0.06}
+        />
+      </RoundedBox>
+
+      {/* Anodized Dark-Bronze Top Header Collar & Recessed Brass Datum */}
+      <mesh position={[0, doorH + lintelH + 0.014, outerZ + 0.014]}>
+        <boxGeometry args={[doorW + jambW * 2 + 0.056, 0.028, 0.028]} />
+        <meshStandardMaterial color="#1F1A16" roughness={0.46} metalness={0.38} />
+      </mesh>
+      <mesh position={[0, doorH + 0.003, outerZ + 0.012]}>
+        <boxGeometry args={[doorW + 0.012, 0.006, 0.008]} />
+        <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.86} />
+      </mesh>
+
+      {/* Recessed Warm 3000K Threshold Soffit Linear Cove Light inside Doorway Header */}
+      <mesh position={[0, doorH - 0.004, wallZ]}>
+        <boxGeometry args={[doorW - 0.16, 0.009, 0.018]} />
+        <meshStandardMaterial
+          color="#fff4e0"
+          emissive="#FFE2B8"
+          emissiveIntensity={1.55}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* ===== PIVOTED OPEN ARCHITECTURAL GLASS & BRONZE DOOR LEAVES (RESTING IN REVEAL) ===== */}
+      {[-1, 1].map((side) => {
+        const leafX = side * (doorW / 2 - 0.042);
+        const leafWidth = 0.58;
+        const leafHeight = doorH - 0.04;
+        const leafCenterZ = innerZ - leafWidth / 2 + 0.08;
+        return (
+          <group key={`door-leaf-${side}`} position={[leafX, leafHeight / 2 + 0.02, leafCenterZ]}>
+            {/* Anodized Bronze Top, Bottom & Vertical Stiles */}
+            <mesh position={[0, leafHeight / 2 - 0.022, 0]}>
+              <boxGeometry args={[0.028, 0.044, leafWidth]} />
+              <meshStandardMaterial color="#201B17" roughness={0.42} metalness={0.46} />
+            </mesh>
+            <mesh position={[0, -leafHeight / 2 + 0.032, 0]}>
+              <boxGeometry args={[0.028, 0.064, leafWidth]} />
+              <meshStandardMaterial color="#201B17" roughness={0.42} metalness={0.46} />
+            </mesh>
+            <mesh position={[0, 0, leafWidth / 2 - 0.018]}>
+              <boxGeometry args={[0.028, leafHeight, 0.036]} />
+              <meshStandardMaterial color="#201B17" roughness={0.42} metalness={0.46} />
+            </mesh>
+            <mesh position={[0, 0, -leafWidth / 2 + 0.018]}>
+              <boxGeometry args={[0.028, leafHeight, 0.036]} />
+              <meshStandardMaterial color="#201B17" roughness={0.42} metalness={0.46} />
+            </mesh>
+
+            {/* Clear Architectural Glass Pane */}
+            <mesh>
+              <boxGeometry args={[0.008, leafHeight - 0.11, leafWidth - 0.072]} />
+              <meshStandardMaterial
+                color="#E6ECEF"
+                roughness={0.08}
+                metalness={0.14}
+                transparent
+                opacity={0.14}
+                depthWrite={false}
+              />
+            </mesh>
+
+            {/* Cylindrical Brushed Antique Brass Pull Handle */}
+            <group position={[-side * 0.038, -0.14, -leafWidth / 2 + 0.085]}>
+              <mesh>
+                <cylinderGeometry args={[0.01, 0.01, 0.58, 16]} />
+                <meshStandardMaterial color="#BFA065" roughness={0.24} metalness={0.88} />
+              </mesh>
+              {[-0.22, 0.22].map((standY) => (
+                <mesh key={standY} position={[side * 0.02, standY, 0]} rotation={[0, 0, Math.PI / 2]}>
+                  <cylinderGeometry args={[0.006, 0.006, 0.04, 12]} />
+                  <meshStandardMaterial color="#BFA065" roughness={0.28} metalness={0.86} />
+                </mesh>
+              ))}
+            </group>
+          </group>
+        );
+      })}
+
+      {/* ===== EXTERIOR FACADE ARCHITECTURAL SCONCES & SHADOW-LINE PILASTER REVEALS ===== */}
+      {[-1, 1].map((side) => (
+        <group key={`sconce-${side}`}>
+          {/* Minimalist Vertical Anodized-Bronze Architectural Joint Reveal */}
+          <mesh position={[side * 1.88, ROOM.height / 2, outerZ + 0.004]}>
+            <boxGeometry args={[0.008, ROOM.height, 0.006]} />
+            <meshStandardMaterial color="#2A231E" roughness={0.62} metalness={0.22} />
+          </mesh>
+
+          {/* Architectural Up/Down Dark-Bronze Wall Sconce Flanking Portal */}
+          <group position={[side * 1.60, 1.98, outerZ + 0.026]}>
+            <RoundedBox args={[0.056, 0.24, 0.042]} radius={0.005} smoothness={3}>
+              <meshStandardMaterial color="#1F1A16" roughness={0.44} metalness={0.42} />
+            </RoundedBox>
+            {/* Subtle Brushed Brass Vertical Accent Line */}
+            <mesh position={[0, 0, 0.022]}>
+              <boxGeometry args={[0.004, 0.17, 0.002]} />
+              <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.86} />
+            </mesh>
+            {/* Top & Bottom Warm 2900K Diffuser Slits */}
+            <mesh position={[0, 0.122, 0]}>
+              <boxGeometry args={[0.042, 0.005, 0.028]} />
+              <meshStandardMaterial color="#fff3dc" emissive="#FFDCA8" emissiveIntensity={1.65} toneMapped={false} />
+            </mesh>
+            <mesh position={[0, -0.122, 0]}>
+              <boxGeometry args={[0.042, 0.005, 0.028]} />
+              <meshStandardMaterial color="#fff3dc" emissive="#FFDCA8" emissiveIntensity={1.65} toneMapped={false} />
+            </mesh>
+          </group>
+        </group>
+      ))}
+
+      {/* ===== STONE & INLAID BRASS THRESHOLD SILL PLATE ===== */}
+      <mesh position={[0, 0.004, wallZ]} receiveShadow>
+        <boxGeometry args={[doorW + 0.06, 0.008, wallDepth + 0.06]} />
+        <meshStandardMaterial color="#A9A093" roughness={0.62} metalness={0.06} />
+      </mesh>
+      <mesh position={[0, 0.0085, innerZ - 0.015]}>
+        <boxGeometry args={[doorW + 0.04, 0.002, 0.014]} />
+        <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.86} />
+      </mesh>
+      <mesh position={[0, 0.0085, outerZ + 0.015]}>
+        <boxGeometry args={[doorW + 0.04, 0.002, 0.014]} />
+        <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.86} />
+      </mesh>
+
+      {/* ===== EXTERIOR HONED-LIMESTONE ENTRY VESTIBULE FLOOR, CANOPY & WING WALLS ===== */}
+      {/* Exterior Limestone Floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, vestibuleCenterZ]} receiveShadow>
+        <planeGeometry args={[ROOM.width + 0.4, vestibuleDepth]} />
+        <meshStandardMaterial
+          color="#B5ADA1"
+          roughnessMap={stoneRoughness}
+          roughness={0.72}
+          metalness={0.05}
+        />
+      </mesh>
+      {/* Matching Limestone Floor Architectural Joint Lines */}
+      {[-2.15, 0, 2.15].map((xPos) => (
+        <mesh key={`ext-joint-x-${xPos}`} rotation={[-Math.PI / 2, 0, 0]} position={[xPos, 0.001, vestibuleCenterZ]}>
+          <planeGeometry args={[0.007, vestibuleDepth]} />
+          <meshStandardMaterial color="#9A9184" roughness={0.85} transparent opacity={0.45} />
+        </mesh>
+      ))}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 6.35]}>
+        <planeGeometry args={[ROOM.width + 0.4, 0.007]} />
+        <meshStandardMaterial color="#9A9184" roughness={0.85} transparent opacity={0.45} />
+      </mesh>
+
+      {/* Exterior Canopy Ceiling & Soft Linear Cove Diffuser */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM.height, vestibuleCenterZ]}>
+        <planeGeometry args={[ROOM.width + 0.4, vestibuleDepth]} />
+        <meshStandardMaterial color="#D5CDC0" roughness={0.92} metalness={0.01} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM.height - 0.008, 6.1]}>
+        <planeGeometry args={[5.8, 0.48]} />
+        <meshStandardMaterial
+          color="#fff8ec"
+          emissive="#FFEAD0"
+          emissiveIntensity={1.15}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Exterior Flanking Travertine Wing Walls (prevents any ultrawide edge void) */}
+      <mesh position={[-halfOuterSpan, ROOM.height / 2, vestibuleCenterZ]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[vestibuleDepth, ROOM.height]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+      <mesh position={[halfOuterSpan, ROOM.height / 2, vestibuleCenterZ]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[vestibuleDepth, ROOM.height]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+
+      {/* Soft Warm Exterior Portal & Vestibule Local Lighting (isolated from interior counter) */}
+      <pointLight
+        position={[0, 2.42, 5.15]}
+        color="#FFE9CC"
+        intensity={0.75}
+        distance={4.8}
+        decay={2}
+      />
+      <pointLight
+        position={[0, 3.05, 7.1]}
+        color="#F6EEE2"
+        intensity={0.48}
+        distance={6.2}
+        decay={2}
+      />
+    </group>
+  );
+};
+
 export const Architecture: React.FC<ArchitectureProps> = ({
   activeZone,
   onSelectZone,
@@ -589,6 +903,7 @@ export const Architecture: React.FC<ArchitectureProps> = ({
   const stoneRoughness = useMemo(() => getStoneRoughnessTexture(), []);
   const plasterTex = useMemo(() => getLimewashPlasterTexture(3, 2), []);
   const walnutTex = useMemo(() => getOakWoodTexture(2, 1), []);
+  const walnutRough = useMemo(() => getOakRoughnessTexture(2, 1), []);
   const mainSignTex = useMemo(() => getMainPharmacySignTexture(), []);
 
   return (
@@ -670,16 +985,13 @@ export const Architecture: React.FC<ArchitectureProps> = ({
         <boxGeometry args={[0.16, ROOM.height, ROOM.depth + 0.4]} />
         <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
       </mesh>
-      {/* Single-sided front wall facing inward */}
-      <mesh position={[0, ROOM.height / 2, ROOM.halfD]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[ROOM.width, ROOM.height]} />
-        <meshStandardMaterial
-          map={plasterTex}
-          roughness={0.88}
-          metalness={0.02}
-          side={THREE.FrontSide}
-        />
-      </mesh>
+      {/* Architectural Exterior Apothecary Entrance Portal, Pivoted Doors & Vestibule */}
+      <ExteriorEntrancePortal
+        plasterTex={plasterTex}
+        walnutTex={walnutTex}
+        walnutRough={walnutRough}
+        stoneRoughness={stoneRoughness}
+      />
 
       {/* ===== SIGNATURE BACK WALL: FLOOR-TO-CEILING SMOKED WALNUT PRESCRIPTION DRAWERS ===== */}
       <PrescriptionDrawerBank

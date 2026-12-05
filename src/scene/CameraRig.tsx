@@ -1,14 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { ZoneId } from '../types';
-import { ZONE_CAMERAS } from './layout';
+import { ENTRANCE_CAMERA, ZONE_CAMERAS } from './layout';
 
 interface CameraRigProps {
   activeZone: ZoneId;
   dragDisabled: boolean;
   onDragStateChange: (isDragging: boolean) => void;
   wasDragRef: React.MutableRefObject<boolean>;
+  onEntranceRevealHud?: () => void;
+  onEntranceComplete?: () => void;
 }
 
 const MAX_YAW = THREE.MathUtils.degToRad(70);
@@ -16,8 +19,17 @@ const MAX_PITCH = THREE.MathUtils.degToRad(18);
 const UP = new THREE.Vector3(0, 1, 0);
 const GLIDE_DURATION = 0.96;
 
+const ENTRANCE_MIN_WAIT_MS = 280;
+const ENTRANCE_SAFETY_MS = 4500;
+const ENTRANCE_DURATION = 2.05;
+const ENTRANCE_HUD_REVEAL_T = 0.72;
+
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function easeInOutQuart(t: number): number {
+  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 }
 
 function evalQuadBezier(
@@ -88,24 +100,40 @@ export const CameraRig: React.FC<CameraRigProps> = ({
   dragDisabled,
   onDragStateChange,
   wasDragRef,
+  onEntranceRevealHud,
+  onEntranceComplete,
 }) => {
   const { camera, gl } = useThree();
+  const { active, progress, total } = useProgress();
 
-  const initialPreset = ZONE_CAMERAS[activeZone];
-  const currentPos = useRef(new THREE.Vector3(...initialPreset.position));
-  const currentTarget = useRef(new THREE.Vector3(...initialPreset.target));
-  const currentFov = useRef(initialPreset.fov);
+  const currentPos = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.position));
+  const currentTarget = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.target));
+  const currentFov = useRef(ENTRANCE_CAMERA.fov);
   const initialized = useRef(false);
 
+  const entranceStartPos = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.position));
+  const entranceStartTarget = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.target));
+  const mountTimeRef = useRef(performance.now());
+  const readyFramesRef = useRef(0);
+  const hudRevealedRef = useRef(false);
+  const entranceDoneRef = useRef(false);
+
+  const activeRef = useRef(active);
+  const progressRef = useRef(progress);
+  const totalRef = useRef(total);
+  activeRef.current = active;
+  progressRef.current = progress;
+  totalRef.current = total;
+
   const prevZone = useRef<ZoneId>(activeZone);
-  const animMode = useRef<'none' | 'glide'>('none');
+  const animMode = useRef<'entrance-wait' | 'entrance-zoom' | 'none' | 'glide'>('entrance-wait');
   const animElapsed = useRef(0);
 
-  const fromPos = useRef(new THREE.Vector3(...initialPreset.position));
-  const ctrlPos = useRef(new THREE.Vector3(...initialPreset.position));
-  const fromTarget = useRef(new THREE.Vector3(...initialPreset.target));
-  const ctrlTarget = useRef(new THREE.Vector3(...initialPreset.target));
-  const fromFov = useRef(initialPreset.fov);
+  const fromPos = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.position));
+  const ctrlPos = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.position));
+  const fromTarget = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.target));
+  const ctrlTarget = useRef(new THREE.Vector3(...ENTRANCE_CAMERA.target));
+  const fromFov = useRef(ENTRANCE_CAMERA.fov);
 
   // First-person head look angles (damped inertia)
   const targetYaw = useRef(0);
@@ -130,6 +158,14 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     targetPitch.current = 0;
 
     if (prevZone.current !== activeZone) {
+      if (!hudRevealedRef.current) {
+        hudRevealedRef.current = true;
+        onEntranceRevealHud?.();
+      }
+      if (!entranceDoneRef.current) {
+        entranceDoneRef.current = true;
+        onEntranceComplete?.();
+      }
       const originZone = prevZone.current;
       prevZone.current = activeZone;
 
@@ -154,7 +190,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       ctrlTarget.current.copy(targetCtrl);
       fromFov.current = currentFov.current;
     }
-  }, [activeZone]);
+  }, [activeZone, onEntranceRevealHud, onEntranceComplete]);
 
   // Attach buttery drag-to-look listeners to the WebGL canvas
   useEffect(() => {
@@ -163,7 +199,13 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     const handlePointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       wasDragRef.current = false;
-      if (dragDisabled) return;
+      if (
+        dragDisabled ||
+        animMode.current === 'entrance-wait' ||
+        animMode.current === 'entrance-zoom'
+      ) {
+        return;
+      }
 
       isPointerDown.current = true;
       startPointer.current = { x: e.clientX, y: e.clientY };
@@ -231,7 +273,44 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     desiredPos.current.set(...preset.position);
     desiredTarget.current.set(...preset.target);
 
-    if (animMode.current === 'glide') {
+    if (animMode.current === 'entrance-wait') {
+      const elapsedMs = performance.now() - mountTimeRef.current;
+      const assetsReady =
+        (!activeRef.current && progressRef.current >= 100) ||
+        (!activeRef.current && totalRef.current === 0 && elapsedMs >= ENTRANCE_MIN_WAIT_MS) ||
+        elapsedMs >= ENTRANCE_SAFETY_MS;
+
+      if (assetsReady && elapsedMs >= ENTRANCE_MIN_WAIT_MS) {
+        readyFramesRef.current += 1;
+        if (readyFramesRef.current >= 2) {
+          animMode.current = 'entrance-zoom';
+          animElapsed.current = 0;
+        }
+      } else {
+        readyFramesRef.current = 0;
+      }
+    } else if (animMode.current === 'entrance-zoom') {
+      animElapsed.current = Math.min(ENTRANCE_DURATION, animElapsed.current + dt);
+      const rawT = animElapsed.current / ENTRANCE_DURATION;
+      const ease = easeInOutQuart(rawT);
+
+      currentPos.current.lerpVectors(entranceStartPos.current, desiredPos.current, ease);
+      currentTarget.current.lerpVectors(entranceStartTarget.current, desiredTarget.current, ease);
+      currentFov.current = THREE.MathUtils.lerp(ENTRANCE_CAMERA.fov, preset.fov, ease);
+
+      if (rawT >= ENTRANCE_HUD_REVEAL_T && !hudRevealedRef.current) {
+        hudRevealedRef.current = true;
+        onEntranceRevealHud?.();
+      }
+
+      if (rawT >= 1) {
+        animMode.current = 'none';
+        if (!entranceDoneRef.current) {
+          entranceDoneRef.current = true;
+          onEntranceComplete?.();
+        }
+      }
+    } else if (animMode.current === 'glide') {
       animElapsed.current = Math.min(GLIDE_DURATION, animElapsed.current + dt);
       const rawT = animElapsed.current / GLIDE_DURATION;
       const ease = easeInOutCubic(rawT);

@@ -7,9 +7,9 @@ import { FlyingItem, Medicine, OperatorPhase, PrinterStatus, ZoneId } from '../t
 import { MEDICINES } from '../data/medicines';
 import {
   COUNTER,
+  ENTRANCE_CAMERA,
   getCenteredTraySlotPosition,
   getShelfMedicineWorldTransform,
-  ZONE_CAMERAS,
 } from './layout';
 import { Architecture } from './Architecture';
 import { CounterAndProps } from './CounterAndProps';
@@ -30,6 +30,9 @@ interface PharmacySceneProps {
   trayMedicines: Medicine[];
   flyingItems: FlyingItem[];
   modalOpen: boolean;
+  entranceSettled: boolean;
+  onEntranceRevealHud: () => void;
+  onEntranceComplete: () => void;
   onSelectZone: (zone: ZoneId) => void;
   onOpenNoteModal: () => void;
   onOpenPharmacistChat: () => void;
@@ -52,6 +55,9 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
   trayMedicines,
   flyingItems,
   modalOpen,
+  entranceSettled,
+  onEntranceRevealHud,
+  onEntranceComplete,
   onSelectZone,
   onOpenNoteModal,
   onOpenPharmacistChat,
@@ -75,9 +81,13 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
     []
   );
 
-  const showLabels = !modalOpen && !isDragging;
+  const showLabels = entranceSettled && !modalOpen && !isDragging;
 
-  const cursorClass = isDragging ? 'cursor-grabbing' : 'cursor-grab';
+  const cursorClass = !entranceSettled
+    ? 'cursor-default'
+    : isDragging
+      ? 'cursor-grabbing'
+      : 'cursor-grab';
 
   return (
     <div className={`fixed inset-0 z-0 select-none ${cursorClass}`}>
@@ -85,8 +95,8 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
         shadows="percentage"
         dpr={[1, 2]}
         camera={{
-          position: ZONE_CAMERAS.counter.position,
-          fov: ZONE_CAMERAS.counter.fov,
+          position: ENTRANCE_CAMERA.position,
+          fov: ENTRANCE_CAMERA.fov,
           near: 0.1,
           far: 45,
         }}
@@ -259,12 +269,14 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
           />
         ))}
 
-        {/* 40mm Architectural Lens Bezier Glide + Drag-to-Look Rig */}
+        {/* 40mm Architectural Lens Exterior-to-Counter Zoom + Bezier Glide + Drag-to-Look Rig */}
         <CameraRig
           activeZone={activeZone}
-          dragDisabled={modalOpen}
+          dragDisabled={modalOpen || !entranceSettled}
           onDragStateChange={setIsDragging}
           wasDragRef={wasDragRef}
+          onEntranceRevealHud={onEntranceRevealHud}
+          onEntranceComplete={onEntranceComplete}
         />
 
         {/* Cinema-Grade Architectural Post-Processing: N8AO + Selective Cove Bloom + Subtle Vignette */}

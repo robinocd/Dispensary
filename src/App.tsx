@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PharmacyScene } from './scene/PharmacyScene';
 import { HUD } from './components/HUD';
-import { LoadingScreen } from './components/LoadingScreen';
 import { NoteSlipModal } from './components/NoteSlipModal';
 import { PharmacistChatPanel } from './components/PharmacistChatPanel';
 import { ProductCardModal } from './components/ProductCardModal';
@@ -12,8 +11,10 @@ import { soundEngine } from './audio/soundEngine';
 import { CartItem, FlyingItem, Medicine, OperatorPhase, PrinterStatus, ZoneId } from './types';
 
 export default function App() {
-  // Launches directly into 3D First-Person Counter View
+  // Launches via cinematic exterior-doorway zoom into 3D Counter View
   const [activeZone, setActiveZone] = useState<ZoneId>('counter');
+  const [hudVisible, setHudVisible] = useState(false);
+  const [entranceSettled, setEntranceSettled] = useState(false);
 
   // Audio state
   const [muted, setMuted] = useState(false);
@@ -293,6 +294,15 @@ export default function App() {
     setOperatorPhase('idle');
   }, [clearScheduledTimers]);
 
+  const handleEntranceRevealHud = useCallback(() => {
+    setHudVisible(true);
+  }, []);
+
+  const handleEntranceComplete = useCallback(() => {
+    setHudVisible(true);
+    setEntranceSettled(true);
+  }, []);
+
   const modalOpen = noteModalOpen || Boolean(inspectedMedicine) || checkoutOpen;
 
   return (
@@ -310,6 +320,9 @@ export default function App() {
         trayMedicines={trayMedicines}
         flyingItems={flyingItems}
         modalOpen={modalOpen}
+        entranceSettled={entranceSettled}
+        onEntranceRevealHud={handleEntranceRevealHud}
+        onEntranceComplete={handleEntranceComplete}
         onSelectZone={handleSelectZone}
         onOpenNoteModal={() => {
           soundEngine.playSoftTick(580);
@@ -328,35 +341,42 @@ export default function App() {
         onFlightComplete={handleFlightComplete}
       />
 
-      {/* Liquid-Glass & Tactile Precision Hardware Navigation HUD */}
-      <HUD
-        activeZone={activeZone}
-        muted={muted}
-        bagCount={bagCount}
-        bagTotal={bagTotal}
-        trayCount={trayMedicines.length}
-        hasNote={notePlaced}
-        noteModalOpen={noteModalOpen}
-        readyToRing={notePlaced}
-        chatOpen={chatOpen}
-        operatorPhase={operatorPhase}
-        printerStatus={printerStatus}
-        onSelectZone={handleSelectZone}
-        onToggleMute={handleToggleMute}
-        onOpenNoteModal={() => {
-          soundEngine.playSoftTick(580);
-          setChatOpen(false);
-          setNoteModalOpen(true);
-        }}
-        onToggleChat={handleToggleChat}
-        onRingBell={handleRingBell}
-        onPackAllTray={handlePackAllTray}
-        onOpenCheckout={() => {
-          soundEngine.playSoftTick(580);
-          setChatOpen(false);
-          setCheckoutOpen(true);
-        }}
-      />
+      {/* Liquid-Glass & Tactile Precision Hardware Navigation HUD (gently fades in on Counter arrival) */}
+      <div
+        data-hud-shell
+        className={`pointer-events-none fixed inset-0 z-20 transition-opacity duration-700 ease-out ${
+          hudVisible ? 'opacity-100' : 'opacity-0 [&_*]:!pointer-events-none'
+        }`}
+      >
+        <HUD
+          activeZone={activeZone}
+          muted={muted}
+          bagCount={bagCount}
+          bagTotal={bagTotal}
+          trayCount={trayMedicines.length}
+          hasNote={notePlaced}
+          noteModalOpen={noteModalOpen}
+          readyToRing={notePlaced}
+          chatOpen={chatOpen}
+          operatorPhase={operatorPhase}
+          printerStatus={printerStatus}
+          onSelectZone={handleSelectZone}
+          onToggleMute={handleToggleMute}
+          onOpenNoteModal={() => {
+            soundEngine.playSoftTick(580);
+            setChatOpen(false);
+            setNoteModalOpen(true);
+          }}
+          onToggleChat={handleToggleChat}
+          onRingBell={handleRingBell}
+          onPackAllTray={handlePackAllTray}
+          onOpenCheckout={() => {
+            soundEngine.playSoftTick(580);
+            setChatOpen(false);
+            setCheckoutOpen(true);
+          }}
+        />
+      </div>
 
       {/* Interactive Pharmacist Concierge Panel (bottom-left portrait card) */}
       <PharmacistChatPanel
@@ -396,9 +416,6 @@ export default function App() {
         onPrintComplete={() => setPrinterStatus('printed')}
         onConfirmAndReset={handleConfirmAndReset}
       />
-
-      {/* Minimalist Swiss / Apothecary Preloader Curtain */}
-      <LoadingScreen />
     </main>
   );
 }
