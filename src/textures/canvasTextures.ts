@@ -406,7 +406,7 @@ export function getMedicineFrontTexture(med: Medicine): THREE.CanvasTexture {
 
     ctx.fillStyle = headerFg;
     ctx.font = `600 26px ${INTER_FONT}`;
-    ctx.fillText('+ DISPENSARY 01', 54, 78);
+    ctx.fillText('+ DISPENSARY', 54, 78);
 
     ctx.fillStyle = headerSub;
     ctx.font = `500 21px ${INTER_FONT}`;
@@ -519,12 +519,12 @@ export function getMedicineSideTexture(med: Medicine): THREE.CanvasTexture {
 }
 
 /**
- * Signature Back Wall Branding: Deep Forest Green (+) Pharmacy Cross & DISPENSARY 01 in Inter
+ * Signature Back Wall Branding: Deep Forest Green (+) Pharmacy Cross & DISPENSARY in Inter
  */
 export function getMainPharmacySignTexture(): THREE.CanvasTexture {
   const W = 1280;
   const H = 220;
-  return createTextTexture('main-pharmacy-sign-inter', W, H, (ctx) => {
+  return createTextTexture('main-pharmacy-sign-inter-clean', W, H, (ctx) => {
     ctx.fillStyle = '#F7F3EA';
     ctx.fillRect(0, 0, W, H);
 
@@ -532,23 +532,23 @@ export function getMainPharmacySignTexture(): THREE.CanvasTexture {
     ctx.lineWidth = 4;
     ctx.strokeRect(10, 10, W - 20, H - 20);
 
-    const cx = 148;
+    const cx = 232;
     const cy = H / 2;
     ctx.fillStyle = '#1E4335';
     ctx.fillRect(cx - 13, cy - 44, 26, 88);
     ctx.fillRect(cx - 44, cy - 13, 88, 26);
 
     ctx.fillStyle = '#C8A464';
-    ctx.fillRect(232, 48, 2.5, H - 96);
+    ctx.fillRect(316, 48, 2.5, H - 96);
 
     ctx.fillStyle = '#192E26';
     ctx.textAlign = 'left';
-    ctx.font = `600 58px ${INTER_FONT}`;
-    ctx.fillText('DISPENSARY 01', 274, 108);
+    ctx.font = `600 60px ${INTER_FONT}`;
+    ctx.fillText('DISPENSARY', 358, 108);
 
     ctx.fillStyle = '#6A6154';
     ctx.font = `500 22px ${INTER_FONT}`;
-    ctx.fillText('BOTANICAL APOTHECARY  •  RX & OTC PHARMACY', 276, 158);
+    ctx.fillText('BOTANICAL APOTHECARY  ·  RX & OTC PHARMACY', 360, 158);
   });
 }
 
@@ -690,7 +690,7 @@ export function getPosScreenTexture(): THREE.CanvasTexture {
 
     ctx.fillStyle = '#F7F3EA';
     ctx.font = `600 15px ${INTER_FONT}`;
-    ctx.fillText('+ DISPENSARY 01 // RX TERMINAL', 22, 33);
+    ctx.fillText('+ DISPENSARY // RX TERMINAL', 22, 33);
 
     ctx.fillStyle = '#58C486';
     ctx.beginPath();
@@ -765,7 +765,7 @@ export function getPaperBagTexture(): THREE.CanvasTexture {
     ctx.fillStyle = '#1E4335';
     ctx.textAlign = 'center';
     ctx.font = `600 32px ${INTER_FONT}`;
-    ctx.fillText('DISPENSARY 01', W / 2, 368);
+    ctx.fillText('DISPENSARY', W / 2, 368);
 
     ctx.fillStyle = '#6E6354';
     ctx.font = `500 16px ${INTER_FONT}`;
@@ -840,7 +840,7 @@ export function getPillBottleLabelTexture(variant: number): THREE.CanvasTexture 
 
     ctx.fillStyle = '#FAF6EE';
     ctx.font = `600 17px ${INTER_FONT}`;
-    ctx.fillText('+ DISPENSARY 01 // BOTANICAL', 20, 28);
+    ctx.fillText('+ DISPENSARY // BOTANICAL', 20, 28);
 
     ctx.fillStyle = '#1E2420';
     ctx.font = `600 32px ${INTER_FONT}`;
@@ -919,7 +919,7 @@ export function getThermalPaperStripTexture(): THREE.CanvasTexture {
 
     ctx.textAlign = 'center';
     ctx.font = `600 15px ${INTER_FONT}`;
-    ctx.fillText('DISPENSARY 01', W / 2, 68);
+    ctx.fillText('DISPENSARY', W / 2, 68);
     ctx.fillStyle = '#6E6B64';
     ctx.font = `500 10px ${INTER_FONT}`;
     ctx.fillText('TOKYO · OTC RECEIPT', W / 2, 86);

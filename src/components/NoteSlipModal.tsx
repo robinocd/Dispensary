@@ -116,7 +116,7 @@ export const NoteSlipModal: React.FC<NoteSlipModalProps> = ({
               <div className="relative flex items-center justify-between border-b border-[#171614]/12 px-5 pt-7 pb-3">
                 <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-[#7A766E]">
                   <span className="font-semibold text-[#171614]">
-                    DISPENSARY 01 — CONSULTATION NOTE
+                    DISPENSARY — CONSULTATION NOTE
                   </span>
                 </div>
 

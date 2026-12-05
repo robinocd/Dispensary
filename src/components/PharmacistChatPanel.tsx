@@ -26,7 +26,7 @@ interface PharmacistChatPanelProps {
 }
 
 const INITIAL_GREETING =
-  "Hey — I'm your Dispensary 01 pharmacist. Tell me what you're feeling or ask about any item.";
+  "Hey — I'm your Dispensary pharmacist. Tell me what you're feeling or ask about any item.";
 
 const QUICK_PILLS = ['Headache & fever', 'Trouble sleeping', 'Daily vitamins'];
 
@@ -355,7 +355,7 @@ export const PharmacistChatPanel: React.FC<PharmacistChatPanelProps> = ({
                   APOTHECARY DIRECTORY
                 </div>
                 <h2 className="mt-1.5 text-[20px] font-semibold tracking-[-0.025em] text-[#F5F3EE]">
-                  Dispensary 01
+                  Dispensary
                 </h2>
                 <p className="mt-2 text-[13px] leading-[1.55] text-white/65">
                   A curated 12-formulation over-the-counter botanical and clinical apothecary

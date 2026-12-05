@@ -1,4 +1,4 @@
-# Dispensary 01
+# Dispensary
 
 An interactive 3D spatial pharmacy experience inspired by architectural flagship apothecaries and high-craft spatial previews, built with real-time WebGL and tactile counter and shelf interactions.
 

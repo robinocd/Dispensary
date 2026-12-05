@@ -102,15 +102,9 @@ export const HUD: React.FC<HUDProps> = ({
           />
         </svg>
 
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-[14px] font-semibold leading-none tracking-[-0.03em] text-[#F7F4EC] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
-            Dispensary
-          </h1>
-          <span aria-hidden="true" className="h-3 w-[1px] bg-white/25" />
-          <span className="text-[11.5px] font-medium leading-none tracking-[0.06em] text-[#F7F4EC]/65 tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]">
-            01
-          </span>
-        </div>
+        <h1 className="text-[14px] font-semibold leading-none tracking-[-0.03em] text-[#F7F4EC] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+          Dispensary
+        </h1>
       </div>
 
       {/* ===== TOP-CENTER: ULTRA-CLEAN LIQUID-GLASS ARCHITECTURAL BAR ===== */}

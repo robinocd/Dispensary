@@ -488,7 +488,7 @@ export const ProductCardModal: React.FC<ProductCardModalProps> = ({
                   }}
                 >
                   <span className="whitespace-nowrap text-[7.5px] font-medium uppercase tracking-[0.12em] leading-none opacity-80 tabular-nums">
-                    ©2026 DISPENSARY 01 / SPECIMEN {itemNumber}
+                    ©2026 DISPENSARY / SPECIMEN {itemNumber}
                   </span>
                 </div>
               </div>

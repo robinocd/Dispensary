@@ -190,7 +190,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                       ? 'THERMAL FEED · PRINTING'
                       : isPrinted
                         ? 'RECEIPT READY'
-                        : 'DISPENSARY 01 · THERMAL POS'}
+                        : 'DISPENSARY · THERMAL POS'}
                   </span>
                 </span>
                 <span className="tabular-nums text-white/40">80MM</span>
@@ -248,7 +248,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                       </svg>
                     </div>
                     <div className="mt-2 text-[12px] font-semibold tracking-[0.14em] text-[#111111]">
-                      DISPENSARY 01 — TOKYO
+                      DISPENSARY — TOKYO
                     </div>
                     <div className="mt-1 text-[10px] uppercase tracking-[0.08em] text-black/50 tabular-nums">
                       {dateLabel} · #{receiptNo}

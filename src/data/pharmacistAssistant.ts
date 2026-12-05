@@ -102,7 +102,7 @@ export const STARTER_PROMPTS = [
 ];
 
 /**
- * Smart offline clinical consultation engine for Dispensary 01.
+ * Smart offline clinical consultation engine for Dispensary.
  * Handles multi-symptom requests, dosage queries, product comparisons,
  * out-of-stock / prescription-only queries, and contextual follow-ups.
  */
@@ -118,7 +118,7 @@ export function getPharmacistResponse(rawInput: string): PharmacistReply {
       };
     }
     return {
-      text: 'Welcome to Dispensary 01. Tell me what symptoms you are experiencing, ask about dosage, or let me know if you need an OTC recommendation.',
+      text: 'Welcome to Dispensary. Tell me what symptoms you are experiencing, ask about dosage, or let me know if you need an OTC recommendation.',
       dispenseItems: [],
     };
   }

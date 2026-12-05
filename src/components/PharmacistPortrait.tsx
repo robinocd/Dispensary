@@ -120,7 +120,7 @@ export const PharmacistPortrait: React.FC<PharmacistPortraitProps> = ({ compact 
       {dataUrl ? (
         <img
           src={dataUrl}
-          alt="Dispensary 01 Pharmacist"
+          alt="Dispensary Pharmacist"
           draggable={false}
           className={`h-full w-full select-none object-cover transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             compact ? 'object-[50%_20%] scale-[1.04] opacity-75' : 'object-[50%_18%] scale-100 opacity-100'
