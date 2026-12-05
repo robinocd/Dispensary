@@ -9,12 +9,11 @@ import {
   getMainPharmacySignTexture,
   getOakRoughnessTexture,
   getOakWoodTexture,
-  getShelfPriceRailTexture,
+  getShelfItemPlaqueTexture,
   getStoneRoughnessTexture,
   getTerrazzoTexture,
 } from '../textures/canvasTextures';
 import { BAY_TRANSFORMS, ROOM } from './layout';
-import { ArchitecturalFloorVessel } from './Botanicals';
 import { ShelfBayId, ZoneId } from '../types';
 
 interface ArchitectureProps {
@@ -221,28 +220,44 @@ const PharmacyShelfBay: React.FC<{
     [meta.code, meta.title, meta.subtitle, meta.accentColor]
   );
 
-  const upperRailTex = useMemo(
+  const upperLeftTex = useMemo(
     () =>
-      getShelfPriceRailTexture(
+      getShelfItemPlaqueTexture(
         upperLeft?.name ?? 'OTC 01',
         `$${(upperLeft?.price ?? 0).toFixed(2)}`,
+        meta.accentColor
+      ),
+    [upperLeft, meta.accentColor]
+  );
+
+  const upperRightTex = useMemo(
+    () =>
+      getShelfItemPlaqueTexture(
         upperRight?.name ?? 'OTC 02',
         `$${(upperRight?.price ?? 0).toFixed(2)}`,
         meta.accentColor
       ),
-    [upperLeft, upperRight, meta.accentColor]
+    [upperRight, meta.accentColor]
   );
 
-  const lowerRailTex = useMemo(
+  const lowerLeftTex = useMemo(
     () =>
-      getShelfPriceRailTexture(
+      getShelfItemPlaqueTexture(
         lowerLeft?.name ?? 'OTC 03',
         `$${(lowerLeft?.price ?? 0).toFixed(2)}`,
+        meta.accentColor
+      ),
+    [lowerLeft, meta.accentColor]
+  );
+
+  const lowerRightTex = useMemo(
+    () =>
+      getShelfItemPlaqueTexture(
         lowerRight?.name ?? 'OTC 04',
         `$${(lowerRight?.price ?? 0).toFixed(2)}`,
         meta.accentColor
       ),
-    [lowerLeft, lowerRight, meta.accentColor]
+    [lowerRight, meta.accentColor]
   );
 
   const { width, height, depth } = transform;
@@ -367,43 +382,73 @@ const PharmacyShelfBay: React.FC<{
         })}
       </group>
 
-      {/* Two Brass-Trimmed Honed Limestone Shelf Decks + Warm 3000K Under-Shelf Cove Lights */}
+      {/* Two Brass-Trimmed Honed Limestone Shelf Decks + Crisp 1:1 Retail Price Plaques */}
       {[
-        { y: 0.145, railTex: upperRailTex },
-        { y: -0.355, railTex: lowerRailTex },
-      ].map(({ y, railTex }, idx) => (
-        <group key={idx} position={[0, y, 0.01]}>
-          <RoundedBox
-            args={[width - 0.02, 0.028, depth - 0.01]}
-            radius={0.005}
-            smoothness={3}
-            castShadow
-            receiveShadow
-          >
-            <meshStandardMaterial
-              map={travertineTex}
-              color="#DDD5C8"
-              roughness={0.42}
-              metalness={0.05}
-            />
-          </RoundedBox>
-          {/* Sleek Brass-Edged Front Price-Rail Tag Strip */}
-          <mesh position={[0, 0, (depth - 0.01) / 2 + 0.003]}>
-            <planeGeometry args={[width - 0.04, 0.036]} />
-            <meshStandardMaterial map={railTex} roughness={0.52} />
-          </mesh>
-          {/* Architectural 3000K Warm Recessed Under-Shelf Cove Light Strip */}
-          <mesh position={[0, -0.016, depth / 2 - 0.055]}>
-            <boxGeometry args={[width - 0.12, 0.009, 0.014]} />
-            <meshStandardMaterial
-              color="#fff4e0"
-              emissive="#FFE0B2"
-              emissiveIntensity={active ? 2.2 : 1.85}
-              toneMapped={false}
-            />
-          </mesh>
-        </group>
-      ))}
+        { y: 0.145, leftTex: upperLeftTex, rightTex: upperRightTex },
+        { y: -0.355, leftTex: lowerLeftTex, rightTex: lowerRightTex },
+      ].map(({ y, leftTex, rightTex }, idx) => {
+        const plaqueW = 0.84;
+        const plaqueH = 0.056; // Exact 15:1 ratio matching 1500x100 high-DPI CanvasTexture
+        const frontZ = (depth - 0.01) / 2;
+        const spread = width * 0.24;
+
+        return (
+          <group key={idx} position={[0, y, 0.01]}>
+            <RoundedBox
+              args={[width - 0.02, 0.028, depth - 0.01]}
+              radius={0.005}
+              smoothness={3}
+              castShadow
+              receiveShadow
+            >
+              <meshStandardMaterial
+                map={travertineTex}
+                color="#DDD5C8"
+                roughness={0.42}
+                metalness={0.05}
+              />
+            </RoundedBox>
+
+            {/* Architectural 0.062m Recessed Retail Front Price-Tag Rail Lip (flush with deck top) */}
+            <RoundedBox
+              args={[width - 0.024, 0.062, 0.012]}
+              radius={0.003}
+              smoothness={2}
+              position={[0, -0.017, frontZ - 0.002]}
+              castShadow
+              receiveShadow
+            >
+              <meshStandardMaterial color="#CFC6B7" roughness={0.46} metalness={0.06} />
+            </RoundedBox>
+            {/* Subtle Satin Antique Brass Bottom Accent Edge on Price Rail */}
+            <mesh position={[0, -0.048, frontZ + 0.004]}>
+              <boxGeometry args={[width - 0.03, 0.0035, 0.004]} />
+              <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+            </mesh>
+
+            {/* Left & Right Crisp 1:1 High-DPI Warm-Ivory Retail Label Plaques (Zero Stretch) */}
+            <mesh position={[-spread, -0.017, frontZ + 0.0055]}>
+              <planeGeometry args={[plaqueW, plaqueH]} />
+              <meshStandardMaterial map={leftTex} roughness={0.55} metalness={0.02} />
+            </mesh>
+            <mesh position={[spread, -0.017, frontZ + 0.0055]}>
+              <planeGeometry args={[plaqueW, plaqueH]} />
+              <meshStandardMaterial map={rightTex} roughness={0.55} metalness={0.02} />
+            </mesh>
+
+            {/* Architectural 3000K Warm Recessed Under-Shelf Cove Light Strip */}
+            <mesh position={[0, -0.018, depth / 2 - 0.055]}>
+              <boxGeometry args={[width - 0.12, 0.009, 0.014]} />
+              <meshStandardMaterial
+                color="#fff4e0"
+                emissive="#FFE0B2"
+                emissiveIntensity={active ? 2.2 : 1.85}
+                toneMapped={false}
+              />
+            </mesh>
+          </group>
+        );
+      })}
 
       {/* Top Soffit 3000K Warm Recessed Cove Light Strip */}
       <mesh position={[0, height / 2 - 0.012, 0.035]}>
@@ -609,10 +654,6 @@ export const Architecture: React.FC<ArchitectureProps> = ({
           <meshStandardMaterial map={mainSignTex} roughness={0.44} metalness={0.04} />
         </mesh>
       </group>
-
-      {/* ===== MINIMALIST ARCHITECTURAL STONEWARE VESSELS WITH SCULPTURAL DRIED BRANCHES ===== */}
-      <ArchitecturalFloorVessel position={[-2.38, 0, -2.55]} scale={1.08} />
-      <ArchitecturalFloorVessel position={[2.38, 0, -2.55]} scale={1.0} />
 
       {/* ===== THREE RECESSED WALNUT & LIMESTONE DISPLAY VITRINES ===== */}
       <PharmacyShelfBay

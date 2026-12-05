@@ -1,6 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
+import { motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import * as THREE from 'three';
 import { FlyingItem, Medicine } from '../types';
 import { getMedicineFrontTexture, getMedicineSideTexture } from '../textures/canvasTextures';
@@ -164,22 +166,38 @@ export const MedicineBox3D: React.FC<MedicineBox3DProps> = ({
 
       {showLabels && hovered && (
         <Html
-          position={[0, h / 2 + 0.09, 0]}
+          position={[0, h / 2 + 0.088, 0]}
           center
-          distanceFactor={variant === 'tray' ? 3.2 : 3.6}
+          distanceFactor={variant === 'tray' ? 3.2 : 3.5}
           style={{ pointerEvents: 'none' }}
         >
-          <div className="whitespace-nowrap rounded-full border border-white/15 bg-[#0F1110]/90 px-3.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-xl shadow-2xl flex items-center gap-2">
-            <span>{medicine.name}</span>
-            <span className="text-white/30">·</span>
-            <span className="font-mono text-[#E2C58E] tabular-nums">
-              ${medicine.price.toFixed(2)}
-            </span>
-            <span className="text-white/30">·</span>
-            <span className="text-white/70">
-              {variant === 'tray' ? 'Click to Pack' : 'Click to Inspect'}
-            </span>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center"
+          >
+            {/* Architectural Liquid-Glass Micro-Callout Tag */}
+            <div className="flex items-center gap-2.5 whitespace-nowrap rounded-[10px] border border-white/[0.16] bg-[#141210]/80 px-2.5 py-1.5 backdrop-blur-xl shadow-[0_12px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]">
+              <span
+                className="h-[14px] w-[2.5px] shrink-0 rounded-full"
+                style={{ backgroundColor: medicine.cardTheme.bezel }}
+                aria-hidden="true"
+              />
+              <span className="text-[11.5px] font-medium leading-none tracking-[-0.015em] text-[#F7F4EC]">
+                {medicine.name}
+              </span>
+              <span aria-hidden="true" className="h-3 w-[1px] shrink-0 bg-white/15" />
+              <span className="text-[11px] font-normal leading-none tabular-nums text-[#D5CFC4]">
+                ${medicine.price.toFixed(2)}
+              </span>
+              <ArrowUpRight className="h-[11px] w-[11px] shrink-0 stroke-[1.7] text-white/45" />
+            </div>
+
+            {/* Delicate 12px Vertical Hairline Connector Stem + 3px Dot */}
+            <span aria-hidden="true" className="h-[12px] w-[1px] bg-white/35" />
+            <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-white/70" />
+          </motion.div>
         </Html>
       )}
     </group>

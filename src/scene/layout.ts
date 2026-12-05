@@ -17,15 +17,15 @@ export const COUNTER = {
 } as const;
 
 export const PROPS = {
-  posTerminal: [-1.18, COUNTER.height, -0.44] as [number, number, number],
-  scannerDock: [-0.88, COUNTER.height, -0.45] as [number, number, number],
-  sneezeGuard: [-1.12, COUNTER.height, 0.04] as [number, number, number],
-  notePad: [-0.62, COUNTER.height, -0.14] as [number, number, number],
+  posTerminal: [-1.08, COUNTER.height, -0.44] as [number, number, number],
+  scannerDock: [-0.74, COUNTER.height, -0.45] as [number, number, number],
+  sneezeGuard: [-1.10, COUNTER.height, 0.04] as [number, number, number],
+  notePad: [-0.58, COUNTER.height, -0.14] as [number, number, number],
   tray: [0.02, COUNTER.height, -0.26] as [number, number, number],
   deskBell: [0.68, COUNTER.height, -0.12] as [number, number, number],
   receiptPrinter: [0.94, COUNTER.height, -0.45] as [number, number, number],
   paperBag: [1.28, COUNTER.height, -0.26] as [number, number, number],
-  bagDropTarget: [1.28, COUNTER.height + 0.36, -0.26] as [number, number, number],
+  bagDropTarget: [1.28, COUNTER.height + 0.27, -0.26] as [number, number, number],
   operator: [-0.04, 0, -1.28] as [number, number, number],
 } as const;
 

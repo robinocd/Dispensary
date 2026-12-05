@@ -207,7 +207,8 @@ const LEAF_SHADES = ['#355E42', '#436F50', '#2E523A', '#527E5D'];
  */
 export const CounterStoneVessel: React.FC<{
   position: [number, number, number];
-}> = ({ position }) => {
+  scale?: number;
+}> = ({ position, scale = 1 }) => {
   const vaseGeo = useMemo(() => {
     const pts = [
       new THREE.Vector2(0.0, 0.0),
@@ -373,7 +374,7 @@ export const CounterStoneVessel: React.FC<{
   }, []);
 
   return (
-    <group position={position}>
+    <group position={position} scale={scale}>
       {/* Warm cream honed stoneware vase */}
       <mesh geometry={vaseGeo} castShadow receiveShadow>
         <meshStandardMaterial color="#DFD8CC" roughness={0.66} metalness={0.04} />

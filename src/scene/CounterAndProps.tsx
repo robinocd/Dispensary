@@ -120,12 +120,12 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
   const lastBagSignalRef = useRef(bagBounceSignal);
   const bagAnimRef = useRef(0);
 
-  // iMac-inspired tapered brushed-aluminum L-stand neck with true extruded cable pass-through hole
+  // 24-inch iMac tapered brushed-aluminum L-stand neck with true extruded cable pass-through hole
   const imacStandNeckGeo = useMemo(() => {
     const shape = new THREE.Shape();
-    const wBottom = 0.041; // half-width at foot (~8.2cm total)
-    const wTop = 0.032; // slightly tapered toward hinge (~6.4cm total)
-    const h = 0.198;
+    const wBottom = 0.048; // ~9.6cm wide at foot
+    const wTop = 0.038; // tapered cleanly toward hinge
+    const h = 0.252; // taller desktop stand for authentic 24-inch iMac proportions
 
     shape.moveTo(-wBottom, 0);
     shape.lineTo(wBottom, 0);
@@ -135,18 +135,18 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
 
     // Precision circular cable pass-through hole
     const hole = new THREE.Path();
-    hole.absarc(0, 0.068, 0.0115, 0, Math.PI * 2, false);
+    hole.absarc(0, 0.088, 0.0135, 0, Math.PI * 2, false);
     shape.holes.push(hole);
 
     const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.0055,
+      depth: 0.0065,
       bevelEnabled: true,
-      bevelThickness: 0.0014,
-      bevelSize: 0.0014,
+      bevelThickness: 0.0016,
+      bevelSize: 0.0016,
       bevelSegments: 3,
       curveSegments: 24,
     });
-    geo.translate(0, 0, -0.00275);
+    geo.translate(0, 0, -0.00325);
     geo.computeVertexNormals();
     return geo;
   }, []);
@@ -154,13 +154,13 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
   // Neat matte power cable routing from rear power port through the stand hole to countertop
   const imacPowerCableGeo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.156, -0.011),
-      new THREE.Vector3(0, 0.112, -0.022),
-      new THREE.Vector3(0, 0.068, -0.044),
-      new THREE.Vector3(0, 0.024, -0.072),
-      new THREE.Vector3(0, 0.005, -0.102),
+      new THREE.Vector3(0, 0.194, -0.012),
+      new THREE.Vector3(0, 0.142, -0.028),
+      new THREE.Vector3(0, 0.086, -0.056),
+      new THREE.Vector3(0, 0.028, -0.084),
+      new THREE.Vector3(0, 0.005, -0.118),
     ]);
-    return new THREE.TubeGeometry(curve, 24, 0.0024, 10, false);
+    return new THREE.TubeGeometry(curve, 24, 0.0026, 10, false);
   }, []);
 
   // Repeating beveled smoked-walnut vertical fluting ribs
@@ -380,8 +380,8 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         </mesh>
       </group>
 
-      {/* ===== MINIMALIST STONE VASE WITH FRESH LIVING EUCALYPTUS & WHITE BLOOMS ===== */}
-      <CounterStoneVessel position={[-1.41, COUNTER.height, 0.01]} />
+      {/* ===== COMPACT TABLETOP STONE VASE WITH FRESH LIVING EUCALYPTUS & WHITE BLOOMS (~68% of iMac height) ===== */}
+      <CounterStoneVessel position={[-1.44, COUNTER.height, 0.04]} scale={0.73} />
 
       {/* ===== FRAMELESS CLEAR-GLASS COUNTER DIVIDER ON POS SIDE ===== */}
       <group position={PROPS.sneezeGuard}>
@@ -412,30 +412,30 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         </mesh>
       </group>
 
-      {/* ===== 1. IMAC-INSPIRED BRUSHED ALUMINUM POS DISPLAY (FACING PHARMACIST; SLEEK REAR FACING CUSTOMER) ===== */}
-      <group position={PROPS.posTerminal} rotation={[0, Math.PI - 0.28, 0]}>
+      {/* ===== 1. 24-INCH IMAC BRUSHED ALUMINUM POS DISPLAY (FACING PHARMACIST; SLEEK REAR FACING CUSTOMER) ===== */}
+      <group position={PROPS.posTerminal} rotation={[0, Math.PI - 0.26, 0]}>
         {/* Tapered satin brushed aluminum foot plate */}
         <RoundedBox
-          args={[0.168, 0.0068, 0.132]}
-          radius={0.0025}
+          args={[0.198, 0.0075, 0.152]}
+          radius={0.0028}
           smoothness={3}
-          position={[0, 0.0034, -0.018]}
+          position={[0, 0.0038, -0.022]}
           castShadow
           receiveShadow
         >
           <meshStandardMaterial color="#CECDC8" roughness={0.26} metalness={0.88} />
         </RoundedBox>
         {/* Subtle dark rubber anti-slip base pad */}
-        <mesh position={[0, 0.0008, -0.018]}>
-          <boxGeometry args={[0.156, 0.0014, 0.12]} />
+        <mesh position={[0, 0.0008, -0.022]}>
+          <boxGeometry args={[0.184, 0.0014, 0.138]} />
           <meshStandardMaterial color="#1B1D1C" roughness={0.9} metalness={0.05} />
         </mesh>
 
         {/* Clean tapered L-shaped brushed aluminum stand neck with real cable pass-through hole */}
         <mesh
           geometry={imacStandNeckGeo}
-          position={[0, 0.005, -0.068]}
-          rotation={[0.24, 0, 0]}
+          position={[0, 0.0055, -0.082]}
+          rotation={[0.25, 0, 0]}
           castShadow
           receiveShadow
         >
@@ -444,10 +444,10 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
 
         {/* Precision anodized hinge arm bridging stand neck to rear chassis */}
         <RoundedBox
-          args={[0.054, 0.016, 0.032]}
-          radius={0.003}
+          args={[0.064, 0.018, 0.036]}
+          radius={0.0035}
           smoothness={3}
-          position={[0, 0.202, -0.016]}
+          position={[0, 0.252, -0.018]}
           castShadow
         >
           <meshStandardMaterial color="#B8B8B2" roughness={0.28} metalness={0.86} />
@@ -458,12 +458,12 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
           <meshStandardMaterial color="#252726" roughness={0.78} metalness={0.08} />
         </mesh>
 
-        {/* Ultra-thin all-in-one aluminum display chassis (tilted slightly upward for pharmacist ergonomics) */}
-        <group position={[0, 0.245, 0.006]} rotation={[-0.12, 0, 0]}>
+        {/* 24-inch ultra-thin all-in-one aluminum display chassis (55cm x 34.5cm real desktop scale) */}
+        <group position={[0, 0.304, 0.006]} rotation={[-0.1, 0, 0]}>
           {/* Satin brushed anodized aluminum rear shell with chamfered edges */}
           <RoundedBox
-            args={[0.42, 0.272, 0.0135]}
-            radius={0.0042}
+            args={[0.55, 0.345, 0.0145]}
+            radius={0.0046}
             smoothness={4}
             castShadow
             receiveShadow
@@ -472,28 +472,28 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
           </RoundedBox>
 
           {/* Subtle recessed brushed rear hinge seam detail */}
-          <mesh position={[0, -0.044, -0.007]}>
-            <boxGeometry args={[0.06, 0.018, 0.0012]} />
+          <mesh position={[0, -0.052, -0.0075]}>
+            <boxGeometry args={[0.072, 0.02, 0.0012]} />
             <meshStandardMaterial color="#9E9E98" roughness={0.34} metalness={0.82} />
           </mesh>
 
           {/* Tiny matte charcoal power port recess on lower rear center */}
-          <mesh position={[0, -0.089, -0.0071]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.0068, 0.0068, 0.0016, 20]} />
+          <mesh position={[0, -0.112, -0.0076]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.0076, 0.0076, 0.0018, 20]} />
             <meshStandardMaterial color="#1E2021" roughness={0.55} metalness={0.35} />
           </mesh>
-          <mesh position={[0, -0.089, -0.008]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.0038, 0.0038, 0.003, 16]} />
+          <mesh position={[0, -0.112, -0.0086]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.0042, 0.0042, 0.0032, 16]} />
             <meshStandardMaterial color="#2B2D2E" roughness={0.62} metalness={0.2} />
           </mesh>
 
           {/* Pharmacist-facing (+Z) glass bezel & glowing POS screen (invisible from customer side) */}
-          <mesh position={[0, 0, 0.007]}>
-            <planeGeometry args={[0.412, 0.264]} />
+          <mesh position={[0, 0, 0.0076]}>
+            <planeGeometry args={[0.54, 0.335]} />
             <meshStandardMaterial color="#111312" roughness={0.14} metalness={0.28} />
           </mesh>
-          <mesh position={[0, 0.004, 0.0075]}>
-            <planeGeometry args={[0.388, 0.232]} />
+          <mesh position={[0, 0.006, 0.0081]}>
+            <planeGeometry args={[0.51, 0.296]} />
             <meshStandardMaterial
               map={posTex}
               emissive="#ffffff"
@@ -504,10 +504,10 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
           </mesh>
           {/* Very subtle screen-glow bounce cast toward the pharmacist */}
           <pointLight
-            position={[0, 0.0, 0.16]}
+            position={[0, 0.0, 0.18]}
             color="#D8EFE4"
             intensity={0.12}
-            distance={0.95}
+            distance={1.05}
             decay={2}
           />
         </group>
@@ -835,7 +835,7 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         </mesh>
       </group>
 
-      {/* ===== 6. ARCHITECTURAL KRAFT/IVORY PHARMACY PAPER BAG WITH FOREST-GREEN (+) EMBLEM ===== */}
+      {/* ===== 6. COMPACT ARCHITECTURAL KRAFT/IVORY PRESCRIPTION PAPER BAG (~57% of iMac height) ===== */}
       <group
         ref={bagGroupRef}
         position={PROPS.paperBag}
@@ -852,32 +852,32 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         }}
       >
         <RoundedBox
-          args={[0.255, 0.33, 0.148]}
-          radius={0.008}
+          args={[0.192, 0.235, 0.118]}
+          radius={0.007}
           smoothness={3}
-          position={[0, 0.165, 0]}
+          position={[0, 0.1175, 0]}
           castShadow
           receiveShadow
         >
           <meshStandardMaterial color="#E6DDD0" roughness={0.88} metalness={0.02} />
         </RoundedBox>
 
-        <mesh position={[0, 0.165, 0.075]}>
-          <planeGeometry args={[0.244, 0.316]} />
+        <mesh position={[0, 0.1175, 0.06]}>
+          <planeGeometry args={[0.182, 0.224]} />
           <meshStandardMaterial map={bagTex} roughness={0.88} metalness={0.02} />
         </mesh>
 
-        <mesh position={[0, 0.331, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[0.232, 0.126]} />
+        <mesh position={[0, 0.236, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.172, 0.1]} />
           <meshStandardMaterial color="#BFB39E" roughness={0.95} />
         </mesh>
 
         {bagItemCount > 0 && (
           <RoundedBox
-            args={[0.095, 0.045, 0.055]}
-            radius={0.005}
+            args={[0.072, 0.036, 0.044]}
+            radius={0.004}
             smoothness={2}
-            position={[-0.045, 0.34, 0.01]}
+            position={[-0.034, 0.242, 0.008]}
             rotation={[0, 0.12, 0.06]}
             castShadow
           >
@@ -886,10 +886,10 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         )}
         {bagItemCount > 1 && (
           <RoundedBox
-            args={[0.088, 0.055, 0.05]}
-            radius={0.005}
+            args={[0.068, 0.042, 0.04]}
+            radius={0.004}
             smoothness={2}
-            position={[0.048, 0.345, -0.012]}
+            position={[0.036, 0.246, -0.01]}
             rotation={[0, -0.18, -0.05]}
             castShadow
           >
@@ -897,17 +897,17 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
           </RoundedBox>
         )}
 
-        {[0.054, -0.054].map((zOff, i) => (
-          <mesh key={i} position={[0, 0.33, zOff]} castShadow>
-            <torusGeometry args={[0.052, 0.005, 10, 24, Math.PI]} />
+        {[0.042, -0.042].map((zOff, i) => (
+          <mesh key={i} position={[0, 0.235, zOff]} castShadow>
+            <torusGeometry args={[0.038, 0.0042, 10, 24, Math.PI]} />
             <meshStandardMaterial color="#1E4335" roughness={0.78} metalness={0.06} />
           </mesh>
         ))}
 
         {showLabels && hoveredProp === 'bag' && (
-          <Html position={[0, 0.47, 0]} center distanceFactor={3.5} style={{ pointerEvents: 'none' }}>
-            <div className="whitespace-nowrap rounded-full border border-white/15 bg-[#0F1110]/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-xl shadow-xl">
-              Apothecary Bag • {bagItemCount} {bagItemCount === 1 ? 'item' : 'items'}
+          <Html position={[0, 0.34, 0]} center distanceFactor={3.5} style={{ pointerEvents: 'none' }}>
+            <div className="whitespace-nowrap rounded-[10px] border border-white/[0.16] bg-[#141210]/85 px-2.5 py-1.5 text-[11px] font-medium text-[#F7F4EC] backdrop-blur-xl shadow-xl">
+              Apothecary Bag · {bagItemCount}
             </div>
           </Html>
         )}
