@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react';
-import { MeshReflectorMaterial, RoundedBox } from '@react-three/drei';
+import { MeshReflectorMaterial, RoundedBox, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { BAY_META, MEDICINES } from '../data/medicines';
 import {
-  getBayHeaderTexture,
   getDrawerIndexHeaderTexture,
   getLimewashPlasterTexture,
   getMainPharmacySignTexture,
@@ -15,6 +14,12 @@ import {
 } from '../textures/canvasTextures';
 import { BAY_TRANSFORMS, ROOM } from './layout';
 import { ShelfBayId, ZoneId } from '../types';
+
+const BAY_SIGN_CONFIG: Record<ShelfBayId, { tickColor: string; descriptor: string }> = {
+  relief: { tickColor: '#C95B42', descriptor: 'PAIN · FEVER · ALLERGY' },
+  daily: { tickColor: '#5E8C71', descriptor: 'VITAMINS & BOTANICALS' },
+  firstaid: { tickColor: '#5B7FA3', descriptor: 'WOUND & NASAL CARE' },
+};
 
 interface ArchitectureProps {
   activeZone: ZoneId;
@@ -219,10 +224,7 @@ const PharmacyShelfBay: React.FC<{
     [bayMeds]
   );
 
-  const headerTex = useMemo(
-    () => getBayHeaderTexture(meta.code, meta.title, meta.subtitle, meta.accentColor),
-    [meta.code, meta.title, meta.subtitle, meta.accentColor]
-  );
+  const signConfig = BAY_SIGN_CONFIG[bayId];
 
   const upperPlaqueTextures = useMemo(
     () =>
@@ -466,20 +468,115 @@ const PharmacyShelfBay: React.FC<{
         decay={2}
       />
 
-      {/* Beveled Walnut-Framed Category Bay Header Plaque */}
-      <RoundedBox
-        args={[width * 0.72, 0.23, 0.028]}
-        radius={0.007}
-        smoothness={3}
-        position={[0, height / 2 + 0.22, 0.018]}
-        castShadow
-      >
-        <meshStandardMaterial map={walnutTex} roughness={0.52} metalness={0.05} />
-      </RoundedBox>
-      <mesh position={[0, height / 2 + 0.22, 0.034]}>
-        <planeGeometry args={[width * 0.7, 0.205]} />
-        <meshStandardMaterial map={headerTex} roughness={0.46} metalness={0.04} />
-      </mesh>
+      {/* ===== SWISS / AESOP ARCHITECTURAL BAY FASCIA SIGNAGE (VECTOR INTER <Text>) ===== */}
+      {(() => {
+        const signW = width * 0.76;
+        const signH = 0.168;
+        const bezelInset = 0.012;
+        const bezelThick = 0.0032;
+        const signY = height / 2 + 0.19;
+
+        return (
+          <group position={[0, signY, 0]}>
+            {/* Recessed wall standoff shadow mount (subtle architectural depth off plaster) */}
+            <mesh position={[0, 0, 0.006]} receiveShadow>
+              <boxGeometry args={[signW - 0.04, signH - 0.03, 0.014]} />
+              <meshStandardMaterial color="#120F0D" roughness={0.9} metalness={0.05} />
+            </mesh>
+
+            {/* Matte dark espresso-bronze / anodized charcoal architectural plaque */}
+            <RoundedBox
+              args={[signW, signH, 0.02]}
+              radius={0.004}
+              smoothness={3}
+              position={[0, 0, 0.022]}
+              castShadow
+              receiveShadow
+            >
+              <meshStandardMaterial color="#1D1916" roughness={0.58} metalness={0.25} />
+            </RoundedBox>
+
+            {/* Ultra-thin recessed brushed brass hairline perimeter bezel */}
+            <mesh position={[0, signH / 2 - bezelInset, 0.0326]}>
+              <boxGeometry args={[signW - bezelInset * 2, bezelThick, 0.0014]} />
+              <meshStandardMaterial color="#BFA065" roughness={0.28} metalness={0.84} />
+            </mesh>
+            <mesh position={[0, -signH / 2 + bezelInset, 0.0326]}>
+              <boxGeometry args={[signW - bezelInset * 2, bezelThick, 0.0014]} />
+              <meshStandardMaterial color="#BFA065" roughness={0.28} metalness={0.84} />
+            </mesh>
+            <mesh position={[-signW / 2 + bezelInset, 0, 0.0326]}>
+              <boxGeometry args={[bezelThick, signH - bezelInset * 2, 0.0014]} />
+              <meshStandardMaterial color="#BFA065" roughness={0.28} metalness={0.84} />
+            </mesh>
+            <mesh position={[signW / 2 - bezelInset, 0, 0.0326]}>
+              <boxGeometry args={[bezelThick, signH - bezelInset * 2, 0.0014]} />
+              <meshStandardMaterial color="#BFA065" roughness={0.28} metalness={0.84} />
+            </mesh>
+
+            {/* Far-Left: Delicate physical vertical category hairline tick */}
+            <mesh position={[-signW / 2 + 0.068, 0, 0.0338]}>
+              <boxGeometry args={[0.006, 0.056, 0.002]} />
+              <meshStandardMaterial
+                color={signConfig.tickColor}
+                roughness={0.48}
+                metalness={0.12}
+              />
+            </mesh>
+
+            {/* Plain Tabular Brass Index (01 / 02 / 03 — NO app-icon box) */}
+            <Text
+              font="/fonts/inter-500.woff"
+              position={[-signW / 2 + 0.112, 0, 0.035]}
+              fontSize={0.044}
+              letterSpacing={0.06}
+              color="#C9AE7A"
+              anchorX="left"
+              anchorY="middle"
+            >
+              {meta.code}
+            </Text>
+
+            {/* Razor-thin vertical brass divider line */}
+            <mesh position={[-signW / 2 + 0.214, 0, 0.0338]}>
+              <boxGeometry args={[0.0024, 0.048, 0.0014]} />
+              <meshStandardMaterial
+                color="#BFA065"
+                roughness={0.32}
+                metalness={0.82}
+                transparent
+                opacity={0.62}
+              />
+            </mesh>
+
+            {/* Tracked Uppercase Bay Title in crisp warm ivory Inter */}
+            <Text
+              font="/fonts/inter-600.woff"
+              position={[-signW / 2 + 0.256, 0, 0.035]}
+              fontSize={0.052}
+              letterSpacing={0.12}
+              color="#F4F0E8"
+              anchorX="left"
+              anchorY="middle"
+            >
+              {meta.title}
+            </Text>
+
+            {/* Right-Aligned Quiet Uppercase Subtitle on exact same baseline */}
+            <Text
+              font="/fonts/inter-500.woff"
+              position={[signW / 2 - 0.068, 0, 0.035]}
+              fontSize={0.025}
+              letterSpacing={0.14}
+              color="#9E9589"
+              anchorX="right"
+              anchorY="middle"
+            >
+              {signConfig.descriptor}
+            </Text>
+          </group>
+        );
+      })()}
     </group>
   );
 };
