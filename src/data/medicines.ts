@@ -94,6 +94,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 0,
     price: 4.5,
     keywords: ['fever', 'headache', 'pain', 'ache', 'aches', 'flu', 'cold', 'temperature', 'paracetamol', 'acetaminophen'],
+    indicationSummary: 'Fever, headache, aches',
     description: 'Gentle rapid-release antipyretic and analgesic formulated for fever reduction and tension headaches.',
     dimensions: [0.148, 0.192, 0.068],
     palette: {
@@ -116,6 +117,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 1,
     price: 5.8,
     keywords: ['pain', 'inflammation', 'headache', 'migraine', 'muscle', 'back', 'cramps', 'fever', 'ibuprofen', 'sore'],
+    indicationSummary: 'Migraine, strain, inflammation',
     description: 'Targeted anti-inflammatory relief for migraines, muscular strain, and acute inflammatory discomfort.',
     dimensions: [0.165, 0.148, 0.065],
     palette: {
@@ -138,6 +140,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 0,
     price: 7.2,
     keywords: ['allergy', 'allergies', 'sneezing', 'hayfever', 'itch', 'itchy', 'hives', 'sinus', 'pollen', 'antihistamine', 'cetirizine'],
+    indicationSummary: 'Allergy, sneezing, sinus',
     description: 'Once-daily second-generation antihistamine providing 24-hour clarity against seasonal allergens.',
     dimensions: [0.138, 0.178, 0.062],
     palette: {
@@ -160,6 +163,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 1,
     price: 9.4,
     keywords: ['heartburn', 'acid', 'reflux', 'stomach', 'indigestion', 'gastric', 'nausea', 'omeprazole'],
+    indicationSummary: 'Reflux, heartburn, acidity',
     description: 'Delayed-release proton pump inhibitor designed for frequent acid reflux and nocturnal heartburn.',
     dimensions: [0.152, 0.168, 0.072],
     palette: {
@@ -184,6 +188,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 0,
     price: 8.6,
     keywords: ['cough', 'dry cough', 'throat', 'chest', 'cold', 'syrup', 'dextro', 'calm'],
+    indicationSummary: 'Dry cough, throat',
     description: 'Soothing antitussive formulation that quiets persistent dry cough without heavy daytime sedation.',
     dimensions: [0.118, 0.235, 0.088],
     palette: {
@@ -206,6 +211,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 1,
     price: 11.0,
     keywords: ['vitamin', 'vitamins', 'immunity', 'immune', 'fatigue', 'tired', 'bone', 'sun', 'mood', 'daily', 'd3'],
+    indicationSummary: 'Immunity, mood, fatigue',
     description: 'Cold-pressed cholecalciferol suspended in organic MCT oil for optimal daily immune and mood support.',
     dimensions: [0.13, 0.205, 0.082],
     palette: {
@@ -228,6 +234,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 0,
     price: 13.5,
     keywords: ['sleep', 'insomnia', 'stress', 'anxiety', 'cramps', 'muscle', 'calm', 'rest', 'magnesium', 'recovery'],
+    indicationSummary: 'Sleep, stress, recovery',
     description: 'High-bioavailability chelated magnesium glycinate crafted for evening nervous system restoration and deep sleep.',
     dimensions: [0.136, 0.202, 0.084],
     palette: {
@@ -250,6 +257,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 1,
     price: 10.2,
     keywords: ['immunity', 'immune', 'cold', 'zinc', 'recovery', 'skin', 'fatigue', 'vitamin', 'defense', 'daily'],
+    indicationSummary: 'Immunity, defense, recovery',
     description: 'Precision-balanced zinc picolinate paired with trace copper to fortify cellular defense and recovery.',
     dimensions: [0.128, 0.195, 0.078],
     palette: {
@@ -274,6 +282,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 0,
     price: 6.4,
     keywords: ['dehydration', 'dehydrated', 'hangover', 'fatigue', 'sports', 'water', 'electrolyte', 'electrolytes', 'nausea', 'fever', 'salts'],
+    indicationSummary: 'Dehydration, fatigue, balance',
     description: 'Clinical-ratio sodium, potassium, and citrate sachets for rapid cellular rehydration.',
     dimensions: [0.165, 0.162, 0.07],
     palette: {
@@ -296,6 +305,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 1,
     price: 8.0,
     keywords: ['cut', 'cuts', 'blister', 'blisters', 'wound', 'scrape', 'burn', 'skin', 'bandage', 'plaster', 'hydrocolloid', 'first aid'],
+    indicationSummary: 'Blisters, cuts, scrapes',
     description: 'Breathable waterproof hydrocolloid dressings engineered to accelerate clean epidermal healing.',
     dimensions: [0.155, 0.195, 0.048],
     palette: {
@@ -318,6 +328,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 0,
     price: 7.9,
     keywords: ['cut', 'cuts', 'wound', 'clean', 'infection', 'scrape', 'disinfect', 'antiseptic', 'spray', 'mist', 'first aid'],
+    indicationSummary: 'Abrasions, cuts, cleansing',
     description: 'Alcohol-free micro-mist antiseptic spray for gentle, thorough cleansing of minor abrasions.',
     dimensions: [0.108, 0.225, 0.072],
     palette: {
@@ -340,6 +351,7 @@ export const MEDICINES: Medicine[] = [
     shelfSlot: 1,
     price: 6.8,
     keywords: ['congestion', 'blocked', 'nose', 'sinus', 'cold', 'allergy', 'dry nose', 'nasal', 'saline', 'spray', 'mist', 'sneezing'],
+    indicationSummary: 'Congestion, sinus, dryness',
     description: 'Sterile micro-diffused isotonic sea water mist to clear nasal passages and hydrate dry sinuses.',
     dimensions: [0.108, 0.22, 0.072],
     palette: {

@@ -16,6 +16,7 @@ export interface Medicine {
   shelfSlot: 0 | 1; // 0 = left slot, 1 = right slot
   price: number;
   keywords: string[];
+  indicationSummary: string;
   description: string;
   /** Physical 3D box dimensions in meters [width, height, depth] */
   dimensions: [number, number, number];

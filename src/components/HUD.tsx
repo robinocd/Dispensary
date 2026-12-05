@@ -50,29 +50,31 @@ export const HUD: React.FC<HUDProps> = ({
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-5 sm:p-7">
       {/* ===== TOP BAR: Left Wordmark (No Box) · Center Zone Pill (3D Only) · Right Sound Button ===== */}
       <div className="relative flex items-center justify-between min-h-[36px]">
-        {/* Top-Left: Floating Architectural Wordmark (no card box; adapts cleanly to walnut backdrop in Daily view) */}
-        <div className="pointer-events-auto select-none transition-colors duration-300">
+        {/* Top-Left: Architectural Wordmark (clean ink on 2D Floorplan; matching frosted obsidian pill with #F5F3EE ink in 3D) */}
+        <div
+          className={`pointer-events-auto select-none transition-all duration-300 ${
+            viewMode === 'firstperson'
+              ? 'rounded-[12px] bg-[#0F1110]/[0.72] px-3.5 py-2 backdrop-blur-2xl border border-white/[0.10] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.42)]'
+              : ''
+          }`}
+        >
           <h1
-            className={`text-[15px] font-semibold tracking-[-0.025em] leading-none transition-colors duration-300 ${
-              viewMode === 'firstperson' && activeZone === 'daily'
-                ? 'text-[#F7F3EA]'
-                : 'text-[#111312]'
+            className={`text-[14.5px] font-semibold tracking-[-0.025em] leading-none transition-colors duration-300 ${
+              viewMode === 'firstperson' ? 'text-[#F5F3EE]' : 'text-[#111312]'
             }`}
           >
             Dispensary 01
           </h1>
           <div
-            className={`mt-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ${
-              viewMode === 'firstperson' && activeZone === 'daily'
-                ? 'text-[#F7F3EA]/70'
+            className={`mt-1.5 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.09em] leading-none transition-colors duration-300 ${
+              viewMode === 'firstperson'
+                ? 'text-[#F5F3EE]/70'
                 : 'text-[#111312]/60'
             }`}
           >
             <span
               className={`inline-block h-1.5 w-1.5 rounded-full ${
-                viewMode === 'firstperson' && activeZone === 'daily'
-                  ? 'bg-[#BFA065]'
-                  : 'bg-[#1E4335]'
+                viewMode === 'firstperson' ? 'bg-[#DFC088]' : 'bg-[#1E4335]'
               }`}
             />
             <span>OPEN · COUNTER 01</span>
