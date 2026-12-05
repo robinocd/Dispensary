@@ -388,7 +388,7 @@ export const PharmacistChatPanel: React.FC<PharmacistChatPanelProps> = ({
               </div>
 
               <div className="border-t border-white/[0.08] pt-3.5 text-[10px] tracking-[0.04em] text-white/35">
-                Pharmacist 3D: restore50 · CC BY 4.0
+                Pharmacist 3D: restore50 · iMac 3D: harshidkannan · CC BY 4.0
               </div>
             </div>
           )}

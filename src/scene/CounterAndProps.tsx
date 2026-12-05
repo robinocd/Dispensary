@@ -7,13 +7,13 @@ import {
   getOakRoughnessTexture,
   getOakWoodTexture,
   getPaperBagTexture,
-  getPosScreenTexture,
   getStoneRoughnessTexture,
   getTerrazzoTexture,
   getThermalPaperStripTexture,
 } from '../textures/canvasTextures';
 import { PrinterStatus } from '../types';
 import { CounterStoneVessel } from './Botanicals';
+import { IMacModel } from './IMacModel';
 import { COUNTER, PROPS } from './layout';
 
 interface CounterAndPropsProps {
@@ -94,7 +94,6 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
   const stoneRoughness = useMemo(() => getStoneRoughnessTexture(), []);
   const walnutTex = useMemo(() => getOakWoodTexture(3, 1), []);
   const walnutRough = useMemo(() => getOakRoughnessTexture(3, 1), []);
-  const posTex = useMemo(() => getPosScreenTexture(), []);
   const bagTex = useMemo(() => getPaperBagTexture(), []);
   const noteBlankTex = useMemo(() => getNotePadTexture(false), []);
   const noteWrittenTex = useMemo(() => getNotePadTexture(true), []);
@@ -119,49 +118,6 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
 
   const lastBagSignalRef = useRef(bagBounceSignal);
   const bagAnimRef = useRef(0);
-
-  // 24-inch iMac tapered brushed-aluminum L-stand neck with true extruded cable pass-through hole
-  const imacStandNeckGeo = useMemo(() => {
-    const shape = new THREE.Shape();
-    const wBottom = 0.048; // ~9.6cm wide at foot
-    const wTop = 0.038; // tapered cleanly toward hinge
-    const h = 0.252; // taller desktop stand for authentic 24-inch iMac proportions
-
-    shape.moveTo(-wBottom, 0);
-    shape.lineTo(wBottom, 0);
-    shape.lineTo(wTop, h);
-    shape.lineTo(-wTop, h);
-    shape.closePath();
-
-    // Precision circular cable pass-through hole
-    const hole = new THREE.Path();
-    hole.absarc(0, 0.088, 0.0135, 0, Math.PI * 2, false);
-    shape.holes.push(hole);
-
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.0065,
-      bevelEnabled: true,
-      bevelThickness: 0.0016,
-      bevelSize: 0.0016,
-      bevelSegments: 3,
-      curveSegments: 24,
-    });
-    geo.translate(0, 0, -0.00325);
-    geo.computeVertexNormals();
-    return geo;
-  }, []);
-
-  // Neat matte power cable routing from rear power port through the stand hole to countertop
-  const imacPowerCableGeo = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.194, -0.012),
-      new THREE.Vector3(0, 0.142, -0.028),
-      new THREE.Vector3(0, 0.086, -0.056),
-      new THREE.Vector3(0, 0.028, -0.084),
-      new THREE.Vector3(0, 0.005, -0.118),
-    ]);
-    return new THREE.TubeGeometry(curve, 24, 0.0026, 10, false);
-  }, []);
 
   // Repeating beveled smoked-walnut vertical fluting ribs
   const frontBattens = useMemo(() => {
@@ -383,106 +339,8 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
       {/* ===== COMPACT TABLETOP STONE VASE WITH FRESH LIVING EUCALYPTUS & WHITE BLOOMS (~68% of iMac height) ===== */}
       <CounterStoneVessel position={[-1.44, COUNTER.height, 0.04]} scale={0.73} />
 
-      {/* ===== 1. 24-INCH IMAC BRUSHED ALUMINUM POS DISPLAY (FACING PHARMACIST; SLEEK REAR FACING CUSTOMER) ===== */}
-      <group position={PROPS.posTerminal} rotation={[0, Math.PI - 0.26, 0]}>
-        {/* Tapered satin brushed aluminum foot plate */}
-        <RoundedBox
-          args={[0.198, 0.0075, 0.152]}
-          radius={0.0028}
-          smoothness={3}
-          position={[0, 0.0038, -0.022]}
-          castShadow
-          receiveShadow
-        >
-          <meshStandardMaterial color="#CECDC8" roughness={0.26} metalness={0.88} />
-        </RoundedBox>
-        {/* Subtle dark rubber anti-slip base pad */}
-        <mesh position={[0, 0.0008, -0.022]}>
-          <boxGeometry args={[0.184, 0.0014, 0.138]} />
-          <meshStandardMaterial color="#1B1D1C" roughness={0.9} metalness={0.05} />
-        </mesh>
-
-        {/* Clean tapered L-shaped brushed aluminum stand neck with real cable pass-through hole */}
-        <mesh
-          geometry={imacStandNeckGeo}
-          position={[0, 0.0055, -0.082]}
-          rotation={[0.25, 0, 0]}
-          castShadow
-          receiveShadow
-        >
-          <meshStandardMaterial color="#CFCFC9" roughness={0.27} metalness={0.88} />
-        </mesh>
-
-        {/* Precision anodized hinge arm bridging stand neck to rear chassis */}
-        <RoundedBox
-          args={[0.064, 0.018, 0.036]}
-          radius={0.0035}
-          smoothness={3}
-          position={[0, 0.252, -0.018]}
-          castShadow
-        >
-          <meshStandardMaterial color="#B8B8B2" roughness={0.28} metalness={0.86} />
-        </RoundedBox>
-
-        {/* Neat matte dark braided power cable routed cleanly through stand cutout */}
-        <mesh geometry={imacPowerCableGeo} castShadow>
-          <meshStandardMaterial color="#252726" roughness={0.78} metalness={0.08} />
-        </mesh>
-
-        {/* 24-inch ultra-thin all-in-one aluminum display chassis (55cm x 34.5cm real desktop scale) */}
-        <group position={[0, 0.304, 0.006]} rotation={[-0.1, 0, 0]}>
-          {/* Satin brushed anodized aluminum rear shell with chamfered edges */}
-          <RoundedBox
-            args={[0.55, 0.345, 0.0145]}
-            radius={0.0046}
-            smoothness={4}
-            castShadow
-            receiveShadow
-          >
-            <meshStandardMaterial color="#D5D4CE" roughness={0.27} metalness={0.86} />
-          </RoundedBox>
-
-          {/* Subtle recessed brushed rear hinge seam detail */}
-          <mesh position={[0, -0.052, -0.0075]}>
-            <boxGeometry args={[0.072, 0.02, 0.0012]} />
-            <meshStandardMaterial color="#9E9E98" roughness={0.34} metalness={0.82} />
-          </mesh>
-
-          {/* Tiny matte charcoal power port recess on lower rear center */}
-          <mesh position={[0, -0.112, -0.0076]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.0076, 0.0076, 0.0018, 20]} />
-            <meshStandardMaterial color="#1E2021" roughness={0.55} metalness={0.35} />
-          </mesh>
-          <mesh position={[0, -0.112, -0.0086]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.0042, 0.0042, 0.0032, 16]} />
-            <meshStandardMaterial color="#2B2D2E" roughness={0.62} metalness={0.2} />
-          </mesh>
-
-          {/* Pharmacist-facing (+Z) glass bezel & glowing POS screen (invisible from customer side) */}
-          <mesh position={[0, 0, 0.0076]}>
-            <planeGeometry args={[0.54, 0.335]} />
-            <meshStandardMaterial color="#111312" roughness={0.14} metalness={0.28} />
-          </mesh>
-          <mesh position={[0, 0.006, 0.0081]}>
-            <planeGeometry args={[0.51, 0.296]} />
-            <meshStandardMaterial
-              map={posTex}
-              emissive="#ffffff"
-              emissiveMap={posTex}
-              emissiveIntensity={0.52}
-              roughness={0.18}
-            />
-          </mesh>
-          {/* Very subtle screen-glow bounce cast toward the pharmacist */}
-          <pointLight
-            position={[0, 0.0, 0.18]}
-            color="#D8EFE4"
-            intensity={0.12}
-            distance={1.05}
-            decay={2}
-          />
-        </group>
-      </group>
+      {/* ===== 1. REAL 24-INCH 2021 IMAC 3D MODEL (REAR SHELL FACING CUSTOMER; SCREEN FACING PHARMACIST) ===== */}
+      <IMacModel position={PROPS.posTerminal} rotationY={Math.PI / 2 - 0.24} />
 
       {/* Compact Matte-Black Handheld Barcode Scanner on Dock */}
       <group position={PROPS.scannerDock} rotation={[0, 0.18, 0]}>
