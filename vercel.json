@@ -34,7 +34,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|models/|draco/|fonts/).*)",
+      "source": "/((?!assets/|models/|draco/|fonts/|favicon\\.svg).*)",
       "destination": "/index.html"
     }
   ]

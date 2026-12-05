@@ -8,6 +8,7 @@ import {
 } from 'framer-motion';
 import { Minus, Plus, X } from 'lucide-react';
 import { Medicine, ShelfBayId } from '../types';
+import { BrandMark } from './BrandMark';
 
 interface ProductCardModalProps {
   medicine: Medicine | null;
@@ -276,11 +277,11 @@ export const ProductCardModal: React.FC<ProductCardModalProps> = ({
                   className="relative z-20 max-h-[calc(100vh-154px)] overflow-y-auto px-4 pt-3 pb-6"
                   style={{ transformStyle: 'preserve-3d' }}
                 >
-                  {/* Top-Left Minimal Geometric +® / D01 Emblem */}
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] opacity-85">
-                    <span className="inline-flex items-center leading-none">+®</span>
+                  {/* Top-Left Geometric BrandMark Emblem */}
+                  <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.08em] opacity-90">
+                    <BrandMark size={14} color="currentColor" />
                     <span className="opacity-35">/</span>
-                    <span className="tabular-nums">D01</span>
+                    <span className="tabular-nums">NO. {itemNumber}</span>
                   </div>
 
                   {/* Floating Central CSS-3D Miniature Medicine Box Stage with translateZ(26px) Parallax */}
@@ -317,7 +318,7 @@ export const ProductCardModal: React.FC<ProductCardModalProps> = ({
                             className="flex items-center justify-between px-1.5 py-1"
                             style={{ backgroundColor: medicine.palette.band, color: bandInk }}
                           >
-                            <span className="text-[6px] font-semibold tracking-[0.08em]">+ D01</span>
+                            <BrandMark size={7} color="currentColor" />
                             <span className="text-[5.5px] font-medium tabular-nums opacity-85">
                               {theme.strengthShort}
                             </span>

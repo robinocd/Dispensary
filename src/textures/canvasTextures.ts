@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Medicine } from '../types';
+import { drawBrandMark } from '../utils/brandMark';
 
 const textureCache = new Map<string, THREE.CanvasTexture>();
 const INTER_FONT = '"Inter", -apple-system, BlinkMacSystemFont, sans-serif';
@@ -404,9 +405,10 @@ export function getMedicineFrontTexture(med: Medicine): THREE.CanvasTexture {
     const headerFg = bandLight ? '#1E4335' : '#FAF6EE';
     const headerSub = bandLight ? 'rgba(30,67,53,0.68)' : 'rgba(250,246,238,0.75)';
 
+    drawBrandMark(ctx, 54, 52, 32, headerFg);
     ctx.fillStyle = headerFg;
     ctx.font = `600 26px ${INTER_FONT}`;
-    ctx.fillText('+ DISPENSARY', 54, 78);
+    ctx.fillText('DISPENSARY', 98, 78);
 
     ctx.fillStyle = headerSub;
     ctx.font = `500 21px ${INTER_FONT}`;
@@ -519,37 +521,37 @@ export function getMedicineSideTexture(med: Medicine): THREE.CanvasTexture {
 }
 
 /**
- * Signature Back Wall Branding: Deep Forest Green (+) Pharmacy Cross & DISPENSARY in Inter
+ * Signature Back Wall Branding: Exact Chamfered-Square Negative-Space BrandMark & DISPENSARY in Inter
  */
 export function getMainPharmacySignTexture(): THREE.CanvasTexture {
-  const W = 1280;
-  const H = 220;
-  return createTextTexture('main-pharmacy-sign-inter-clean', W, H, (ctx) => {
+  const W = 2048;
+  const H = 352;
+  const tex = createTextTexture('main-pharmacy-sign-brandmark-hd', W, H, (ctx) => {
     ctx.fillStyle = '#F7F3EA';
     ctx.fillRect(0, 0, W, H);
 
     ctx.strokeStyle = '#C8A464';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, 10, W - 20, H - 20);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(16, 16, W - 32, H - 32);
 
-    const cx = 232;
-    const cy = H / 2;
-    ctx.fillStyle = '#1E4335';
-    ctx.fillRect(cx - 13, cy - 44, 26, 88);
-    ctx.fillRect(cx - 44, cy - 13, 88, 26);
+    // Exact geometric chamfered-square Swiss cross mark in deep apothecary forest-charcoal (#223027)
+    const markSize = 148;
+    drawBrandMark(ctx, 294, (H - markSize) / 2, markSize, '#223027');
 
     ctx.fillStyle = '#C8A464';
-    ctx.fillRect(316, 48, 2.5, H - 96);
+    ctx.fillRect(506, 76, 4, H - 152);
 
-    ctx.fillStyle = '#192E26';
+    ctx.fillStyle = '#223027';
     ctx.textAlign = 'left';
-    ctx.font = `600 60px ${INTER_FONT}`;
-    ctx.fillText('DISPENSARY', 358, 108);
+    ctx.font = `600 96px ${INTER_FONT}`;
+    ctx.fillText('DISPENSARY', 572, 172);
 
     ctx.fillStyle = '#6A6154';
-    ctx.font = `500 22px ${INTER_FONT}`;
-    ctx.fillText('BOTANICAL APOTHECARY  ·  RX & OTC PHARMACY', 360, 158);
+    ctx.font = `500 35px ${INTER_FONT}`;
+    ctx.fillText('BOTANICAL APOTHECARY  ·  RX & OTC PHARMACY', 576, 252);
   });
+  tex.anisotropy = 16;
+  return tex;
 }
 
 /**
@@ -737,43 +739,43 @@ export function getPosScreenTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Warm Kraft-Cream Pharmacy Paper Bag with Deep Forest Green (+) Cross & Inter Print
+ * Warm Kraft-Cream Pharmacy Paper Bag with Exact High-DPI Chamfered-Square BrandMark & Inter Print
  */
 export function getPaperBagTexture(): THREE.CanvasTexture {
-  const W = 512;
-  const H = 640;
-  return createTextTexture('paper-bag-inter', W, H, (ctx) => {
+  const W = 1024;
+  const H = 1280;
+  const tex = createTextTexture('paper-bag-brandmark-hd', W, H, (ctx) => {
     ctx.fillStyle = '#EDE4D3';
     ctx.fillRect(0, 0, W, H);
 
-    for (let i = 0; i < 2400; i++) {
-      const x = (i * 173) % W;
-      const y = (i * 293) % H;
+    for (let i = 0; i < 3600; i++) {
+      const x = (i * 347) % W;
+      const y = (i * 587) % H;
       ctx.fillStyle = i % 2 === 0 ? 'rgba(130, 100, 68, 0.05)' : 'rgba(255,255,255,0.04)';
-      ctx.fillRect(x, y, 2, 1.5);
+      ctx.fillRect(x, y, 3, 2);
     }
 
     ctx.fillStyle = 'rgba(120, 96, 68, 0.14)';
-    ctx.fillRect(0, 74, W, 2);
+    ctx.fillRect(0, 148, W, 4);
 
-    const cx = W / 2;
-    const cy = 248;
-    ctx.fillStyle = '#1E4335';
-    ctx.fillRect(cx - 14, cy - 52, 28, 104);
-    ctx.fillRect(cx - 52, cy - 14, 104, 28);
+    // Exact chamfered-square negative-space mark in deep forest-charcoal (#223027)
+    const markSize = 216;
+    drawBrandMark(ctx, (W - markSize) / 2, 372, markSize, '#223027');
 
-    ctx.fillStyle = '#1E4335';
+    ctx.fillStyle = '#223027';
     ctx.textAlign = 'center';
-    ctx.font = `600 32px ${INTER_FONT}`;
-    ctx.fillText('DISPENSARY', W / 2, 368);
+    ctx.font = `600 66px ${INTER_FONT}`;
+    ctx.fillText('DISPENSARY', W / 2, 728);
 
     ctx.fillStyle = '#6E6354';
-    ctx.font = `500 16px ${INTER_FONT}`;
-    ctx.fillText('APOTHECARY • TOKYO', W / 2, 404);
+    ctx.font = `500 32px ${INTER_FONT}`;
+    ctx.fillText('APOTHECARY · TOKYO', W / 2, 800);
 
     ctx.fillStyle = '#C8A464';
-    ctx.fillRect(148, 438, W - 296, 3);
+    ctx.fillRect(296, 868, W - 592, 5);
   });
+  tex.anisotropy = 16;
+  return tex;
 }
 
 /**
@@ -838,9 +840,10 @@ export function getPillBottleLabelTexture(variant: number): THREE.CanvasTexture 
     ctx.fillStyle = accent;
     ctx.fillRect(0, 0, W, 42);
 
+    drawBrandMark(ctx, 20, 11, 20, '#FAF6EE');
     ctx.fillStyle = '#FAF6EE';
     ctx.font = `600 17px ${INTER_FONT}`;
-    ctx.fillText('+ DISPENSARY // BOTANICAL', 20, 28);
+    ctx.fillText('DISPENSARY // BOTANICAL', 48, 28);
 
     ctx.fillStyle = '#1E2420';
     ctx.font = `600 32px ${INTER_FONT}`;
@@ -912,10 +915,8 @@ export function getThermalPaperStripTexture(): THREE.CanvasTexture {
     ctx.fillStyle = '#FAF8F2';
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle top serrated accent & cross mark
-    ctx.fillStyle = '#181817';
-    ctx.fillRect(W / 2 - 3, 24, 6, 22);
-    ctx.fillRect(W / 2 - 11, 32, 22, 6);
+    // Exact chamfered-square brand mark at top of 3D printed receipt strip
+    drawBrandMark(ctx, W / 2 - 14, 20, 28, '#181817');
 
     ctx.textAlign = 'center';
     ctx.font = `600 15px ${INTER_FONT}`;

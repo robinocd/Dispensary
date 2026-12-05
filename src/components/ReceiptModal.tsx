@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Minus, Plus, Printer, RotateCcw, X } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
 import { CartItem } from '../types';
+import { BrandMark } from './BrandMark';
 
 interface ReceiptModalProps {
   open: boolean;
@@ -239,15 +240,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                     <X className="h-3.5 w-3.5" />
                   </button>
 
-                  {/* Centered Apothecary + Cross Mark & Store Header */}
+                  {/* Centered Dispensary Chamfered-Square Mark & Store Header */}
                   <div className="flex flex-col items-center text-center">
-                    <div className="flex h-7 w-7 items-center justify-center text-[#111111]">
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-                        <rect x="9.5" y="3" width="5" height="18" />
-                        <rect x="3" y="9.5" width="18" height="5" />
-                      </svg>
-                    </div>
-                    <div className="mt-2 text-[12px] font-semibold tracking-[0.14em] text-[#111111]">
+                    <BrandMark size={26} color="#141413" />
+                    <div className="mt-2.5 text-[12px] font-semibold tracking-[0.14em] text-[#111111]">
                       DISPENSARY — TOKYO
                     </div>
                     <div className="mt-1 text-[10px] uppercase tracking-[0.08em] text-black/50 tabular-nums">

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { matchMedicinesFromNote, QUICK_SYMPTOM_CHIPS } from '../data/medicines';
+import { BrandMark } from './BrandMark';
 
 interface NoteSlipModalProps {
   open: boolean;
@@ -115,6 +116,7 @@ export const NoteSlipModal: React.FC<NoteSlipModalProps> = ({
               {/* Printed Pharmacy Prescription Header */}
               <div className="relative flex items-center justify-between border-b border-[#171614]/12 px-5 pt-7 pb-3">
                 <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-[#7A766E]">
+                  <BrandMark size={13} color="#171614" />
                   <span className="font-semibold text-[#171614]">
                     DISPENSARY — CONSULTATION NOTE
                   </span>

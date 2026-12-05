@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, MessageCircle, PenLine, ShoppingBag, Volume2, VolumeX } from 'lucide-react';
 import { ZONES } from '../data/medicines';
 import { OperatorPhase, PrinterStatus, ZoneId } from '../types';
+import { BrandMark } from './BrandMark';
 
 interface HUDProps {
   activeZone: ZoneId;
@@ -85,22 +86,11 @@ export const HUD: React.FC<HUDProps> = ({
     <div className="pointer-events-none fixed inset-0 z-20">
       {/* ===== TOP-LEFT: BESPOKE SWISS / TOKYO FLAGSHIP APOTHECARY BRAND LOCKUP ===== */}
       <div className="pointer-events-none fixed left-7 top-6 z-20 flex h-10 items-center gap-3 select-none">
-        {/* Custom 22x22 Chamfered Warm-Ivory Square with True Negative-Space Swiss Cross */}
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 22 22"
-          fill="none"
-          aria-hidden="true"
-          className="shrink-0 drop-shadow-[0_1px_6px_rgba(0,0,0,0.42)]"
-        >
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M0 0H18L22 4V22H0V0ZM9.4 5.5H12.6V9.4H16.5V12.6H12.6V16.5H9.4V12.6H5.5V9.4H9.4V5.5Z"
-            fill="#F5F2EB"
-          />
-        </svg>
+        <BrandMark
+          size={22}
+          color="#F5F2EB"
+          className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.42)]"
+        />
 
         <h1 className="text-[14px] font-semibold leading-none tracking-[-0.03em] text-[#F7F4EC] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
           Dispensary

@@ -6,6 +6,7 @@ import {
   PharmacistFollowUp,
 } from '../data/pharmacistAssistant';
 import { PharmacistPortrait } from './PharmacistPortrait';
+import { BrandMark } from './BrandMark';
 import { Medicine } from '../types';
 
 interface ChatMessage {
@@ -354,9 +355,12 @@ export const PharmacistChatPanel: React.FC<PharmacistChatPanelProps> = ({
                 <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/40">
                   APOTHECARY DIRECTORY
                 </div>
-                <h2 className="mt-1.5 text-[20px] font-semibold tracking-[-0.025em] text-[#F5F3EE]">
-                  Dispensary
-                </h2>
+                <div className="mt-2 flex items-center gap-2.5">
+                  <BrandMark size={18} color="#F5F3EE" />
+                  <h2 className="text-[20px] font-semibold leading-none tracking-[-0.025em] text-[#F5F3EE]">
+                    Dispensary
+                  </h2>
+                </div>
                 <p className="mt-2 text-[13px] leading-[1.55] text-white/65">
                   A curated 12-formulation over-the-counter botanical and clinical apothecary
                   organized across Relief, Daily Care, and First Aid bays.
