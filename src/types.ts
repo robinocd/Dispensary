@@ -2,6 +2,15 @@ export type ZoneId = 'counter' | 'relief' | 'daily' | 'firstaid';
 
 export type ShelfBayId = 'relief' | 'daily' | 'firstaid';
 
+export interface MedicineCardTheme {
+  bg: string;
+  bezel: string;
+  text: string;
+  mode: 'dark' | 'light';
+  foilTone: 'gold' | 'pearl';
+  strengthShort: string;
+}
+
 export interface Medicine {
   id: string;
   sku: string;
@@ -26,6 +35,8 @@ export interface Medicine {
     text: string;
     muted: string;
   };
+  /** Collector Specimen Card dynamic per-product theme matched to 3D packaging cover */
+  cardTheme: MedicineCardTheme;
 }
 
 export interface CartItem {

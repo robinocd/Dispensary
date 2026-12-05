@@ -104,6 +104,14 @@ export const MEDICINES: Medicine[] = [
       text: '#1F1B18',
       muted: '#6D6257',
     },
+    cardTheme: {
+      bg: '#9E3B2E',
+      bezel: '#B84D3E',
+      text: '#FAF7F2',
+      mode: 'dark',
+      foilTone: 'gold',
+      strengthShort: '500 MG',
+    },
   },
   {
     id: 'ibuprofen-400',
@@ -126,6 +134,14 @@ export const MEDICINES: Medicine[] = [
       accent: '#C85A3F',
       text: '#1F1B18',
       muted: '#6C5E56',
+    },
+    cardTheme: {
+      bg: '#8F2D27',
+      bezel: '#A83F38',
+      text: '#FAF7F2',
+      mode: 'dark',
+      foilTone: 'gold',
+      strengthShort: '400 MG',
     },
   },
   {
@@ -150,6 +166,14 @@ export const MEDICINES: Medicine[] = [
       text: '#FAF6F0',
       muted: '#F0D5CB',
     },
+    cardTheme: {
+      bg: '#A94531',
+      bezel: '#C25943',
+      text: '#FAF7F2',
+      mode: 'dark',
+      foilTone: 'gold',
+      strengthShort: '10 MG',
+    },
   },
   {
     id: 'omeprazole-20',
@@ -172,6 +196,14 @@ export const MEDICINES: Medicine[] = [
       accent: '#D67B62',
       text: '#1F1B18',
       muted: '#6D6158',
+    },
+    cardTheme: {
+      bg: '#141414',
+      bezel: '#242423',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '20 MG',
     },
   },
 
@@ -198,6 +230,14 @@ export const MEDICINES: Medicine[] = [
       text: '#FAF6EF',
       muted: '#E8CFC6',
     },
+    cardTheme: {
+      bg: '#863026',
+      bezel: '#A34337',
+      text: '#FAF7F2',
+      mode: 'dark',
+      foilTone: 'gold',
+      strengthShort: '120 ML',
+    },
   },
   {
     id: 'vitamin-d3-2000',
@@ -220,6 +260,14 @@ export const MEDICINES: Medicine[] = [
       accent: '#B57A25',
       text: '#1E1B16',
       muted: '#6E6455',
+    },
+    cardTheme: {
+      bg: '#E6B84C',
+      bezel: '#F0C968',
+      text: '#161411',
+      mode: 'light',
+      foilTone: 'gold',
+      strengthShort: '2000 IU',
     },
   },
   {
@@ -244,6 +292,14 @@ export const MEDICINES: Medicine[] = [
       text: '#F7F4EC',
       muted: '#B8CEC2',
     },
+    cardTheme: {
+      bg: '#1D3B2E',
+      bezel: '#2B5241',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '400 MG',
+    },
   },
   {
     id: 'zinc-complex',
@@ -266,6 +322,14 @@ export const MEDICINES: Medicine[] = [
       accent: '#1E4335',
       text: '#1C221E',
       muted: '#5D6B62',
+    },
+    cardTheme: {
+      bg: '#3B5848',
+      bezel: '#4E705D',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '25 MG',
     },
   },
 
@@ -292,6 +356,14 @@ export const MEDICINES: Medicine[] = [
       text: '#1E1D1A',
       muted: '#6A655C',
     },
+    cardTheme: {
+      bg: '#DFB14B',
+      bezel: '#ECC367',
+      text: '#161411',
+      mode: 'light',
+      foilTone: 'gold',
+      strengthShort: '10 PACK',
+    },
   },
   {
     id: 'hydrocolloid-strips',
@@ -314,6 +386,14 @@ export const MEDICINES: Medicine[] = [
       accent: '#5A85B0',
       text: '#181E26',
       muted: '#5D6875',
+    },
+    cardTheme: {
+      bg: '#CBCBC6',
+      bezel: '#DCDCD6',
+      text: '#151514',
+      mode: 'light',
+      foilTone: 'pearl',
+      strengthShort: '18 PACK',
     },
   },
   {
@@ -338,6 +418,14 @@ export const MEDICINES: Medicine[] = [
       text: '#F7F5EF',
       muted: '#C8DFDC',
     },
+    cardTheme: {
+      bg: '#2A5954',
+      bezel: '#3B726C',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '60 ML',
+    },
   },
   {
     id: 'saline-nasal-mist',
@@ -360,6 +448,14 @@ export const MEDICINES: Medicine[] = [
       accent: '#8CB0D4',
       text: '#F7F6F2',
       muted: '#C4D6E8',
+    },
+    cardTheme: {
+      bg: '#26486B',
+      bezel: '#355E88',
+      text: '#F5F3EE',
+      mode: 'dark',
+      foilTone: 'pearl',
+      strengthShort: '50 ML',
     },
   },
 ];
