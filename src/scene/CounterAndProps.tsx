@@ -1,0 +1,649 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Html, RoundedBox } from '@react-three/drei';
+import * as THREE from 'three';
+import {
+  getNotePadTexture,
+  getOakRoughnessTexture,
+  getOakWoodTexture,
+  getPaperBagTexture,
+  getPosScreenTexture,
+  getStoneRoughnessTexture,
+  getTerrazzoTexture,
+} from '../textures/canvasTextures';
+import { CounterStoneVessel } from './Botanicals';
+import { COUNTER, PROPS } from './layout';
+
+interface CounterAndPropsProps {
+  hasNote: boolean;
+  readyToRing: boolean;
+  bellRingSignal: number;
+  bagBounceSignal: number;
+  bagItemCount: number;
+  showLabels: boolean;
+  onOpenNoteModal: () => void;
+  onRingBell: () => void;
+  onOpenCheckout: () => void;
+  isDragClick: () => boolean;
+}
+
+export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
+  hasNote,
+  readyToRing,
+  bellRingSignal,
+  bagBounceSignal,
+  bagItemCount,
+  showLabels,
+  onOpenNoteModal,
+  onRingBell,
+  onOpenCheckout,
+  isDragClick,
+}) => {
+  const travertineTex = useMemo(() => getTerrazzoTexture(false, 2, 1), []);
+  const stoneRoughness = useMemo(() => getStoneRoughnessTexture(), []);
+  const walnutTex = useMemo(() => getOakWoodTexture(3, 1), []);
+  const walnutRough = useMemo(() => getOakRoughnessTexture(3, 1), []);
+  const posTex = useMemo(() => getPosScreenTexture(), []);
+  const bagTex = useMemo(() => getPaperBagTexture(), []);
+  const noteBlankTex = useMemo(() => getNotePadTexture(false), []);
+  const noteWrittenTex = useMemo(() => getNotePadTexture(true), []);
+
+  const [hoveredProp, setHoveredProp] = useState<'notepad' | 'bell' | 'bag' | null>(null);
+
+  const noteGroupRef = useRef<THREE.Group>(null);
+  const bellPlungerRef = useRef<THREE.Mesh>(null);
+  const bellDomeRef = useRef<THREE.Mesh>(null);
+  const bagGroupRef = useRef<THREE.Group>(null);
+
+  const lastBellSignalRef = useRef(bellRingSignal);
+  const bellAnimRef = useRef(0);
+
+  const lastBagSignalRef = useRef(bagBounceSignal);
+  const bagAnimRef = useRef(0);
+
+  // Repeating beveled smoked-walnut vertical fluting ribs
+  const frontBattens = useMemo(() => {
+    const count = 40;
+    const span = COUNTER.width - 0.14;
+    const step = span / count;
+    return Array.from({ length: count }, (_, i) => -span / 2 + step * (i + 0.5));
+  }, []);
+
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
+
+    if (bellRingSignal !== lastBellSignalRef.current) {
+      lastBellSignalRef.current = bellRingSignal;
+      bellAnimRef.current = 1.0;
+    }
+
+    if (bellAnimRef.current > 0) {
+      bellAnimRef.current = Math.max(0, bellAnimRef.current - dt * 3.2);
+    }
+
+    if (bellPlungerRef.current) {
+      const press = Math.sin(bellAnimRef.current * Math.PI) * 0.016;
+      bellPlungerRef.current.position.y = 0.088 - press;
+    }
+    if (bellDomeRef.current) {
+      const wobble = bellAnimRef.current > 0 ? Math.sin(t * 65) * 0.014 * bellAnimRef.current : 0;
+      bellDomeRef.current.rotation.z = wobble;
+    }
+
+    if (bagBounceSignal !== lastBagSignalRef.current) {
+      lastBagSignalRef.current = bagBounceSignal;
+      bagAnimRef.current = 1.0;
+    }
+
+    if (bagAnimRef.current > 0) {
+      bagAnimRef.current = Math.max(0, bagAnimRef.current - dt * 2.4);
+    }
+
+    if (bagGroupRef.current) {
+      const p = bagAnimRef.current;
+      const bounce = Math.sin(p * Math.PI * 2.5) * p * 0.085;
+      const hoverScale = hoveredProp === 'bag' ? 1.03 : 1.0;
+      bagGroupRef.current.scale.set(
+        hoverScale * (1 + bounce * 0.6),
+        hoverScale * (1 - bounce * 0.8),
+        hoverScale * (1 + bounce * 0.6)
+      );
+      bagGroupRef.current.position.y = PROPS.paperBag[1] + Math.max(0, -bounce * 0.16);
+    }
+
+    if (noteGroupRef.current) {
+      const targetY = PROPS.notePad[1] + (hoveredProp === 'notepad' ? 0.012 : 0);
+      noteGroupRef.current.position.y = THREE.MathUtils.damp(
+        noteGroupRef.current.position.y,
+        targetY,
+        10,
+        dt
+      );
+    }
+  });
+
+  return (
+    <group>
+      {/* ===== AESOP FLAGSHIP SMOKED WALNUT & HONED LIMESTONE RECEPTION COUNTER ===== */}
+      <group position={[COUNTER.x, 0, COUNTER.z]}>
+        {/* Recessed dark espresso toe-kick plinth */}
+        <mesh position={[0, 0.07, 0]} castShadow receiveShadow>
+          <boxGeometry args={[COUNTER.width - 0.2, 0.14, COUNTER.depth - 0.18]} />
+          <meshStandardMaterial color="#221912" roughness={0.75} metalness={0.08} />
+        </mesh>
+        {/* Antique brass floor reveal strip */}
+        <mesh position={[0, 0.014, COUNTER.depth / 2 - 0.086]}>
+          <boxGeometry args={[COUNTER.width - 0.2, 0.018, 0.006]} />
+          <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+        </mesh>
+
+        {/* Solid Deep Smoked Walnut Core Body */}
+        <mesh position={[0, 0.545, 0]} castShadow receiveShadow>
+          <boxGeometry args={[COUNTER.width - 0.08, 0.81, COUNTER.depth - 0.08]} />
+          <meshStandardMaterial
+            map={walnutTex}
+            roughnessMap={walnutRough}
+            color="#B8A99A"
+            roughness={0.58}
+            metalness={0.05}
+          />
+        </mesh>
+
+        {/* Beveled Vertical Fluted Smoked Walnut Front Ribs (catches soft architectural specular) */}
+        {frontBattens.map((bx, i) => (
+          <RoundedBox
+            key={i}
+            args={[0.046, 0.805, 0.028]}
+            radius={0.008}
+            smoothness={3}
+            position={[bx, 0.545, COUNTER.depth / 2 - 0.028]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial
+              map={walnutTex}
+              roughnessMap={walnutRough}
+              color={i % 2 === 0 ? '#CEBFB0' : '#BDAEA0'}
+              roughness={0.54}
+              metalness={0.05}
+            />
+          </RoundedBox>
+        ))}
+
+        {/* Deep Shadow Reveal Groove under Floating Limestone Slab */}
+        <mesh position={[0, 0.968, 0]}>
+          <boxGeometry args={[COUNTER.width - 0.12, 0.032, COUNTER.depth - 0.12]} />
+          <meshStandardMaterial color="#1D1510" roughness={0.88} />
+        </mesh>
+
+        {/* Warm 3000K Recessed Architectural Cove Light tucked under the Floating Stone Overhang */}
+        <mesh position={[0, 0.968, COUNTER.depth / 2 - 0.048]}>
+          <boxGeometry args={[COUNTER.width - 0.16, 0.012, 0.014]} />
+          <meshStandardMaterial
+            color="#fff4e0"
+            emissive="#FFE0B2"
+            emissiveIntensity={2.0}
+            toneMapped={false}
+          />
+        </mesh>
+        {/* Subtle warm grazing light from under-counter cove onto the fluted walnut ribs */}
+        <pointLight
+          position={[0, 0.82, COUNTER.depth / 2 + 0.52]}
+          color="#FFE0B2"
+          intensity={0.28}
+          distance={2.8}
+          decay={2}
+        />
+
+        {/* Beveled Honed Warm Limestone / Travertine Countertop Slab (RoundedBox radius=0.015) */}
+        <RoundedBox
+          args={[COUNTER.width, 0.062, COUNTER.depth]}
+          radius={0.015}
+          smoothness={4}
+          position={[0, COUNTER.height - 0.031, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial
+            map={travertineTex}
+            color="#E2DACD"
+            roughness={0.42}
+            roughnessMap={stoneRoughness}
+            metalness={0.05}
+          />
+        </RoundedBox>
+
+        {/* Subtle Satin Antique Brass Counter Edge Accent */}
+        <mesh position={[0, COUNTER.height - 0.056, COUNTER.depth / 2 - 0.008]}>
+          <boxGeometry args={[COUNTER.width - 0.04, 0.006, 0.004]} />
+          <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+        </mesh>
+      </group>
+
+      {/* ===== MINIMALIST STONE BUD VASE WITH DRIED ARCHITECTURAL REEDS ON COUNTER CORNER ===== */}
+      <CounterStoneVessel position={[-1.41, COUNTER.height, 0.01]} />
+
+      {/* ===== FRAMELESS CLEAR-GLASS COUNTER DIVIDER ON POS SIDE ===== */}
+      <group position={PROPS.sneezeGuard}>
+        {[-0.28, 0.28].map((xOff, i) => (
+          <RoundedBox
+            key={i}
+            args={[0.046, 0.034, 0.036]}
+            radius={0.005}
+            smoothness={3}
+            position={[xOff, 0.017, 0]}
+            castShadow
+          >
+            <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+          </RoundedBox>
+        ))}
+        <mesh position={[0, 0.295, 0]}>
+          <boxGeometry args={[0.7, 0.55, 0.009]} />
+          <meshPhysicalMaterial
+            color="#f5f8f6"
+            roughness={0.05}
+            metalness={0.02}
+            transmission={0.9}
+            transparent
+            opacity={0.24}
+            ior={1.5}
+            thickness={0.012}
+          />
+        </mesh>
+      </group>
+
+      {/* ===== 1. SLEEK MATTE-BLACK POS DISPLAY WITH CRISP DARK UI SCREEN ===== */}
+      <group position={PROPS.posTerminal} rotation={[0, 0.62, 0]}>
+        <RoundedBox
+          args={[0.17, 0.02, 0.15]}
+          radius={0.005}
+          smoothness={3}
+          position={[0, 0.01, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#1A1C1B" roughness={0.34} metalness={0.72} />
+        </RoundedBox>
+        <mesh position={[0, 0.11, -0.02]} rotation={[0.18, 0, 0]} castShadow>
+          <boxGeometry args={[0.04, 0.18, 0.022]} />
+          <meshStandardMaterial color="#2A2C2B" roughness={0.32} metalness={0.78} />
+        </mesh>
+        <group position={[0, 0.21, 0.01]} rotation={[-0.18, 0, 0]}>
+          <RoundedBox args={[0.37, 0.23, 0.022]} radius={0.007} smoothness={3} castShadow receiveShadow>
+            <meshStandardMaterial color="#181A19" roughness={0.32} metalness={0.62} />
+          </RoundedBox>
+          <mesh position={[0, 0, 0.012]}>
+            <planeGeometry args={[0.342, 0.204]} />
+            <meshStandardMaterial
+              map={posTex}
+              emissive="#ffffff"
+              emissiveMap={posTex}
+              emissiveIntensity={0.45}
+              roughness={0.2}
+            />
+          </mesh>
+          <mesh position={[0, 0, -0.012]} rotation={[0, Math.PI, 0]}>
+            <planeGeometry args={[0.342, 0.204]} />
+            <meshStandardMaterial
+              map={posTex}
+              emissive="#ffffff"
+              emissiveMap={posTex}
+              emissiveIntensity={0.45}
+              roughness={0.2}
+            />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Compact Matte-Black Handheld Barcode Scanner on Dock */}
+      <group position={PROPS.scannerDock} rotation={[0, 0.18, 0]}>
+        <RoundedBox
+          args={[0.076, 0.024, 0.088]}
+          radius={0.005}
+          smoothness={3}
+          position={[0, 0.012, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#1B1D1C" roughness={0.42} metalness={0.35} />
+        </RoundedBox>
+        <group position={[0, 0.074, 0.005]} rotation={[-0.32, 0, 0]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.015, 0.018, 0.12, 18]} />
+            <meshStandardMaterial color="#181A19" roughness={0.44} metalness={0.25} />
+          </mesh>
+          <RoundedBox
+            args={[0.042, 0.034, 0.064]}
+            radius={0.006}
+            smoothness={3}
+            position={[0, 0.066, 0.024]}
+            rotation={[0.45, 0, 0]}
+            castShadow
+          >
+            <meshStandardMaterial color="#181A19" roughness={0.4} metalness={0.28} />
+          </RoundedBox>
+          <mesh position={[0, 0.074, 0.054]} rotation={[0.45, 0, 0]}>
+            <boxGeometry args={[0.032, 0.016, 0.004]} />
+            <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* ===== 2. MATTE LEATHER CONSULTATION FOLIO + CREAM NOTE PAD + ANTIQUE BRASS PEN ===== */}
+      <group
+        ref={noteGroupRef}
+        position={PROPS.notePad}
+        rotation={[0, 0.14, 0]}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredProp('notepad');
+        }}
+        onPointerOut={() => setHoveredProp((p) => (p === 'notepad' ? null : p))}
+        onClick={(e) => {
+          if (!isDragClick()) return;
+          e.stopPropagation();
+          onOpenNoteModal();
+        }}
+      >
+        {/* Beveled dark espresso / saddle leather folio backing */}
+        <RoundedBox
+          args={[0.264, 0.014, 0.312]}
+          radius={0.005}
+          smoothness={3}
+          position={[0.012, 0.007, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#2D231C" roughness={0.72} metalness={0.06} />
+        </RoundedBox>
+        {/* Cream cotton Consultation Note Pad stack */}
+        <RoundedBox
+          args={[0.184, 0.01, 0.228]}
+          radius={0.002}
+          smoothness={2}
+          position={[-0.008, 0.019, 0.004]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#EFE8DB" roughness={0.94} metalness={0.0} />
+        </RoundedBox>
+        <mesh position={[-0.008, 0.0246, 0.004]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.182, 0.224]} />
+          <meshStandardMaterial
+            map={hasNote ? noteWrittenTex : noteBlankTex}
+            roughness={0.95}
+            metalness={0.0}
+          />
+        </mesh>
+        {/* Antique brushed brass clip */}
+        <RoundedBox
+          args={[0.074, 0.009, 0.022]}
+          radius={0.003}
+          smoothness={2}
+          position={[-0.008, 0.028, -0.104]}
+          castShadow
+        >
+          <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+        </RoundedBox>
+        {/* Slim brushed antique brass pen */}
+        <group position={[0.108, 0.02, 0.012]} rotation={[Math.PI / 2, 0, -0.05]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.0048, 0.0048, 0.168, 18]} />
+            <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+          </mesh>
+          <mesh position={[0, 0.092, 0]} castShadow>
+            <coneGeometry args={[0.0046, 0.018, 16]} />
+            <meshStandardMaterial color="#1A1C1B" roughness={0.35} metalness={0.45} />
+          </mesh>
+        </group>
+
+        {hoveredProp === 'notepad' && (
+          <mesh position={[0.012, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.17, 0.18, 36]} />
+            <meshBasicMaterial color="#BFA065" transparent opacity={0.65} />
+          </mesh>
+        )}
+
+        {showLabels && hoveredProp === 'notepad' && (
+          <Html position={[0, 0.15, 0]} center distanceFactor={3.5} style={{ pointerEvents: 'none' }}>
+            <div className="whitespace-nowrap rounded-full border border-white/15 bg-[#0F1110]/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-xl shadow-xl">
+              {hasNote ? 'Edit Consultation Slip' : 'Write Symptom Note'}
+            </div>
+          </Html>
+        )}
+      </group>
+
+      {/* ===== 3. BEVELED BRUSHED STEEL / ANTIQUE BRASS & HONED STONE SERVING TRAY ===== */}
+      <group position={PROPS.tray}>
+        {/* Shadow foot reveal */}
+        <mesh position={[0, 0.0025, 0]} receiveShadow>
+          <boxGeometry args={[0.96, 0.005, 0.36]} />
+          <meshStandardMaterial color="#7C6944" roughness={0.45} metalness={0.6} />
+        </mesh>
+        {/* Main beveled antique brass / brushed steel tray base */}
+        <RoundedBox
+          args={[1.01, 0.012, 0.40]}
+          radius={0.005}
+          smoothness={3}
+          position={[0, 0.01, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+        </RoundedBox>
+        {/* Honed limestone stone inlay deck */}
+        <RoundedBox
+          args={[0.978, 0.004, 0.368]}
+          radius={0.002}
+          smoothness={2}
+          position={[0, 0.0155, 0]}
+          receiveShadow
+        >
+          <meshStandardMaterial map={travertineTex} color="#E6DFD2" roughness={0.62} metalness={0.03} />
+        </RoundedBox>
+        {/* Thin beveled antique brass perimeter rims */}
+        <RoundedBox
+          args={[1.01, 0.016, 0.01]}
+          radius={0.004}
+          smoothness={3}
+          position={[0, 0.02, -0.195]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#C6A86E" roughness={0.25} metalness={0.85} />
+        </RoundedBox>
+        <RoundedBox
+          args={[1.01, 0.016, 0.01]}
+          radius={0.004}
+          smoothness={3}
+          position={[0, 0.02, 0.195]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#C6A86E" roughness={0.25} metalness={0.85} />
+        </RoundedBox>
+        <RoundedBox
+          args={[0.01, 0.016, 0.40]}
+          radius={0.004}
+          smoothness={3}
+          position={[-0.5, 0.02, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#C6A86E" roughness={0.25} metalness={0.85} />
+        </RoundedBox>
+        <RoundedBox
+          args={[0.01, 0.016, 0.40]}
+          radius={0.004}
+          smoothness={3}
+          position={[0.5, 0.02, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#C6A86E" roughness={0.25} metalness={0.85} />
+        </RoundedBox>
+      </group>
+
+      {/* ===== 4. TACTILE SATIN BRUSHED ANTIQUE BRASS DESK BELL ===== */}
+      <group
+        position={PROPS.deskBell}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredProp('bell');
+        }}
+        onPointerOut={() => setHoveredProp((p) => (p === 'bell' ? null : p))}
+        onClick={(e) => {
+          if (!isDragClick()) return;
+          e.stopPropagation();
+          onRingBell();
+        }}
+      >
+        <mesh position={[0, 0.009, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.066, 0.072, 0.018, 36]} />
+          <meshStandardMaterial color="#1F1915" roughness={0.44} metalness={0.35} />
+        </mesh>
+        <mesh ref={bellDomeRef} position={[0, 0.018, 0]} castShadow receiveShadow>
+          <sphereGeometry args={[0.06, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+          <meshStandardMaterial
+            color={hoveredProp === 'bell' ? '#D6B87B' : '#BFA065'}
+            roughness={0.24}
+            metalness={0.86}
+          />
+        </mesh>
+        <mesh ref={bellPlungerRef} position={[0, 0.088, 0]} castShadow>
+          <cylinderGeometry args={[0.016, 0.014, 0.018, 24]} />
+          <meshStandardMaterial color="#D9BE85" roughness={0.22} metalness={0.88} />
+        </mesh>
+
+        {(readyToRing || hoveredProp === 'bell') && (
+          <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.08, 0.092, 36]} />
+            <meshBasicMaterial color="#BFA065" transparent opacity={readyToRing ? 0.85 : 0.45} />
+          </mesh>
+        )}
+
+        {showLabels && (hoveredProp === 'bell' || readyToRing) && (
+          <Html position={[0, 0.17, 0]} center distanceFactor={3.5} style={{ pointerEvents: 'none' }}>
+            <div className="whitespace-nowrap rounded-full border border-white/15 bg-[#0F1110]/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-xl shadow-xl">
+              {readyToRing ? 'Ring Brass Bell • Call Pharmacist' : 'Ring Brass Desk Bell'}
+            </div>
+          </Html>
+        )}
+      </group>
+
+      {/* ===== 5. SLEEK DARK THERMAL RECEIPT PRINTER ===== */}
+      <group position={PROPS.receiptPrinter} rotation={[0, -0.18, 0]}>
+        <RoundedBox
+          args={[0.145, 0.13, 0.155]}
+          radius={0.01}
+          smoothness={4}
+          position={[0, 0.065, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#1A1C1B" roughness={0.44} metalness={0.32} />
+        </RoundedBox>
+        <mesh position={[0, 0.131, -0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.095, 0.014]} />
+          <meshStandardMaterial color="#090a0a" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.15, -0.018]} rotation={[0.25, 0, 0]} castShadow>
+          <boxGeometry args={[0.082, 0.044, 0.002]} />
+          <meshStandardMaterial color="#F4EFE4" roughness={0.88} />
+        </mesh>
+        <mesh position={[0.048, 0.096, 0.0785]}>
+          <sphereGeometry args={[0.0042, 12, 12]} />
+          <meshStandardMaterial
+            color="#58D68D"
+            emissive="#4ADE80"
+            emissiveIntensity={1.5}
+            toneMapped={false}
+          />
+        </mesh>
+        <mesh position={[-0.042, 0.096, 0.078]}>
+          <boxGeometry args={[0.024, 0.006, 0.003]} />
+          <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+        </mesh>
+      </group>
+
+      {/* ===== 6. ARCHITECTURAL KRAFT/IVORY PHARMACY PAPER BAG WITH FOREST-GREEN (+) EMBLEM ===== */}
+      <group
+        ref={bagGroupRef}
+        position={PROPS.paperBag}
+        rotation={[0, -0.22, 0]}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredProp('bag');
+        }}
+        onPointerOut={() => setHoveredProp((p) => (p === 'bag' ? null : p))}
+        onClick={(e) => {
+          if (!isDragClick()) return;
+          e.stopPropagation();
+          onOpenCheckout();
+        }}
+      >
+        <RoundedBox
+          args={[0.255, 0.33, 0.148]}
+          radius={0.008}
+          smoothness={3}
+          position={[0, 0.165, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#E6DDD0" roughness={0.88} metalness={0.02} />
+        </RoundedBox>
+
+        <mesh position={[0, 0.165, 0.075]}>
+          <planeGeometry args={[0.244, 0.316]} />
+          <meshStandardMaterial map={bagTex} roughness={0.88} metalness={0.02} />
+        </mesh>
+
+        <mesh position={[0, 0.331, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.232, 0.126]} />
+          <meshStandardMaterial color="#BFB39E" roughness={0.95} />
+        </mesh>
+
+        {bagItemCount > 0 && (
+          <RoundedBox
+            args={[0.095, 0.045, 0.055]}
+            radius={0.005}
+            smoothness={2}
+            position={[-0.045, 0.34, 0.01]}
+            rotation={[0, 0.12, 0.06]}
+            castShadow
+          >
+            <meshStandardMaterial color="#C85A3F" roughness={0.68} />
+          </RoundedBox>
+        )}
+        {bagItemCount > 1 && (
+          <RoundedBox
+            args={[0.088, 0.055, 0.05]}
+            radius={0.005}
+            smoothness={2}
+            position={[0.048, 0.345, -0.012]}
+            rotation={[0, -0.18, -0.05]}
+            castShadow
+          >
+            <meshStandardMaterial color="#1E4335" roughness={0.68} />
+          </RoundedBox>
+        )}
+
+        {[0.054, -0.054].map((zOff, i) => (
+          <mesh key={i} position={[0, 0.33, zOff]} castShadow>
+            <torusGeometry args={[0.052, 0.005, 10, 24, Math.PI]} />
+            <meshStandardMaterial color="#1E4335" roughness={0.78} metalness={0.06} />
+          </mesh>
+        ))}
+
+        {showLabels && hoveredProp === 'bag' && (
+          <Html position={[0, 0.47, 0]} center distanceFactor={3.5} style={{ pointerEvents: 'none' }}>
+            <div className="whitespace-nowrap rounded-full border border-white/15 bg-[#0F1110]/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-xl shadow-xl">
+              Apothecary Bag • {bagItemCount} {bagItemCount === 1 ? 'item' : 'items'}
+            </div>
+          </Html>
+        )}
+      </group>
+    </group>
+  );
+};

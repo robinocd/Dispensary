@@ -1,0 +1,638 @@
+import React, { useMemo } from 'react';
+import { MeshReflectorMaterial, RoundedBox } from '@react-three/drei';
+import * as THREE from 'three';
+import { BAY_META, MEDICINES } from '../data/medicines';
+import {
+  getBayHeaderTexture,
+  getDrawerIndexHeaderTexture,
+  getLimewashPlasterTexture,
+  getMainPharmacySignTexture,
+  getOakRoughnessTexture,
+  getOakWoodTexture,
+  getShelfPriceRailTexture,
+  getStoneRoughnessTexture,
+  getTerrazzoTexture,
+} from '../textures/canvasTextures';
+import { BAY_TRANSFORMS, ROOM } from './layout';
+import { ArchitecturalFloorVessel } from './Botanicals';
+import { ShelfBayId, ZoneId } from '../types';
+
+interface ArchitectureProps {
+  activeZone: ZoneId;
+  onSelectZone: (zone: ZoneId) => void;
+  isDragClick: () => boolean;
+}
+
+/**
+ * Floor-to-Ceiling Smoked Walnut & Antique Brass Apothecary Prescription Drawer Wall:
+ * Beveled RoundedBox smoked walnut drawers (#4A3728–#5C4533) catching warm specular highlights,
+ * satin brushed antique brass pulls (#BFA065), and monospace index strip headers (A–D, E–L, M–R, S–Z).
+ */
+const PrescriptionDrawerBank: React.FC<{
+  position: [number, number, number];
+  width: number;
+  columns: { label: string; code: string }[];
+}> = ({ position, width, columns }) => {
+  const rows = 9;
+  const colCount = columns.length;
+  const colW = width / colCount;
+  const drawerStartY = 0.14;
+  const drawerEndY = 3.04;
+  const totalH = drawerEndY - drawerStartY;
+  const rowH = totalH / rows;
+  const seam = 0.014;
+
+  const walnutTex = useMemo(() => getOakWoodTexture(2, 2), []);
+  const walnutRough = useMemo(() => getOakRoughnessTexture(2, 2), []);
+  const headerTextures = useMemo(
+    () => columns.map((c) => getDrawerIndexHeaderTexture(c.label, c.code)),
+    [columns]
+  );
+
+  return (
+    <group position={position}>
+      {/* Deep recessed dark-espresso shadow carcass */}
+      <mesh position={[0, ROOM.height / 2, -0.025]} receiveShadow>
+        <boxGeometry args={[width + 0.08, ROOM.height, 0.065]} />
+        <meshStandardMaterial color="#271D15" roughness={0.82} metalness={0.04} />
+      </mesh>
+
+      {/* Smoked Walnut Vertical Millwork Mullions */}
+      {[-width / 2 - 0.025, 0, width / 2 + 0.025].map((xPos, i) => (
+        <RoundedBox
+          key={i}
+          args={[0.038, drawerEndY + 0.24, 0.056]}
+          radius={0.006}
+          smoothness={3}
+          position={[xPos, drawerEndY / 2 + 0.12, 0.032]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial
+            map={walnutTex}
+            roughnessMap={walnutRough}
+            roughness={0.55}
+            metalness={0.05}
+          />
+        </RoundedBox>
+      ))}
+
+      {/* Recessed Brass & Dark Walnut Toe-Kick */}
+      <mesh position={[0, 0.06, 0.015]} receiveShadow>
+        <boxGeometry args={[width, 0.12, 0.04]} />
+        <meshStandardMaterial color="#2B2017" roughness={0.72} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0.014, 0.038]}>
+        <boxGeometry args={[width, 0.016, 0.006]} />
+        <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+      </mesh>
+
+      {/* Top Travertine Plaster Soffit Cornice cleanly above index headers */}
+      <mesh position={[0, 3.44, 0.035]} receiveShadow>
+        <boxGeometry args={[width + 0.08, 0.32, 0.065]} />
+        <meshStandardMaterial color="#D1C9BC" roughness={0.88} />
+      </mesh>
+      {/* Beveled Walnut Cornice Trim Bar */}
+      <RoundedBox
+        args={[width + 0.08, 0.036, 0.052]}
+        radius={0.006}
+        smoothness={3}
+        position={[0, 3.275, 0.055]}
+        castShadow
+      >
+        <meshStandardMaterial map={walnutTex} roughness={0.52} metalness={0.05} />
+      </RoundedBox>
+
+      {/* Columns of Beveled Smoked-Walnut Apothecary Drawers + Antique Brass Pulls */}
+      {columns.map((col, cIdx) => {
+        const cx = -width / 2 + colW * (cIdx + 0.5);
+        return (
+          <group key={col.label} position={[cx, 0, 0]}>
+            {/* Column Index Strip Header (A–D, E–L, M–R, S–Z) */}
+            <mesh position={[0, drawerEndY + 0.11, 0.054]}>
+              <planeGeometry args={[colW - seam * 2.2, 0.19]} />
+              <meshStandardMaterial map={headerTextures[cIdx]} roughness={0.55} />
+            </mesh>
+
+            {/* 9 Stacked Beveled Walnut Drawers */}
+            {Array.from({ length: rows }).map((_, rIdx) => {
+              const cy = drawerStartY + rowH * (rIdx + 0.5);
+              const tone = (cIdx + rIdx) % 2 === 0 ? '#C8BCB0' : '#BEAFA2';
+              return (
+                <group key={rIdx} position={[0, cy, 0]}>
+                  <RoundedBox
+                    args={[colW - seam * 1.9, rowH - seam, 0.038]}
+                    radius={0.008}
+                    smoothness={3}
+                    position={[0, 0, 0.032]}
+                    castShadow
+                    receiveShadow
+                  >
+                    <meshStandardMaterial
+                      map={walnutTex}
+                      roughnessMap={walnutRough}
+                      color={tone}
+                      roughness={0.55}
+                      metalness={0.05}
+                    />
+                  </RoundedBox>
+                  {/* Satin Brushed Antique Brass Horizontal Pull (#BFA065) */}
+                  <RoundedBox
+                    args={[colW * 0.23, 0.011, 0.018]}
+                    radius={0.003}
+                    smoothness={2}
+                    position={[0, rowH * 0.12, 0.058]}
+                    castShadow
+                  >
+                    <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+                  </RoundedBox>
+                  {/* Tiny Antique Brass Index Card Frame */}
+                  <mesh position={[-colW * 0.32, rowH * 0.12, 0.052]}>
+                    <boxGeometry args={[0.048, 0.016, 0.003]} />
+                    <meshStandardMaterial color="#BFA065" roughness={0.3} metalness={0.82} />
+                  </mesh>
+                </group>
+              );
+            })}
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
+/**
+ * Warm Honed Travertine / Lime-Plaster Side Wall Section with Smoked Walnut Baseboard
+ */
+const TravertineWallSection: React.FC<{
+  position: [number, number, number];
+  rotationY: number;
+  length: number;
+}> = ({ position, rotationY, length }) => {
+  const plasterTex = useMemo(() => getLimewashPlasterTexture(2, 2), []);
+  const walnutTex = useMemo(() => getOakWoodTexture(2, 1), []);
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, ROOM.height / 2, 0.008]} receiveShadow>
+        <boxGeometry args={[length, ROOM.height, 0.02]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.86} metalness={0.02} />
+      </mesh>
+      {/* Smoked Walnut Baseboard with thin Antique Brass top reveal */}
+      <mesh position={[0, 0.055, 0.022]} receiveShadow>
+        <boxGeometry args={[length, 0.11, 0.016]} />
+        <meshStandardMaterial map={walnutTex} roughness={0.55} metalness={0.05} />
+      </mesh>
+      <mesh position={[0, 0.112, 0.024]}>
+        <boxGeometry args={[length, 0.005, 0.012]} />
+        <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+      </mesh>
+    </group>
+  );
+};
+
+/**
+ * Recessed Architectural Walnut & Limestone Display Vitrine:
+ * Beveled smoked-walnut outer surround & lower drawer cabinet, honed warm limestone alcove,
+ * brass-trimmed honed stone shelf decks, glowing 3000K recessed under-shelf & top cove lights,
+ * and warm local point-light pools making boxes & glass bottles pop with editorial contrast.
+ */
+const PharmacyShelfBay: React.FC<{
+  bayId: ShelfBayId;
+  active: boolean;
+  onSelect: () => void;
+  isDragClick: () => boolean;
+}> = ({ bayId, active, onSelect, isDragClick }) => {
+  const transform = BAY_TRANSFORMS[bayId];
+  const meta = BAY_META[bayId];
+
+  const walnutTex = useMemo(() => getOakWoodTexture(2, 2), []);
+  const walnutRough = useMemo(() => getOakRoughnessTexture(2, 2), []);
+  const travertineTex = useMemo(() => getTerrazzoTexture(false, 2, 1), []);
+
+  const bayMeds = useMemo(() => MEDICINES.filter((m) => m.bay === bayId), [bayId]);
+  const upperLeft = bayMeds.find((m) => m.shelfRow === 0 && m.shelfSlot === 0);
+  const upperRight = bayMeds.find((m) => m.shelfRow === 0 && m.shelfSlot === 1);
+  const lowerLeft = bayMeds.find((m) => m.shelfRow === 1 && m.shelfSlot === 0);
+  const lowerRight = bayMeds.find((m) => m.shelfRow === 1 && m.shelfSlot === 1);
+
+  const headerTex = useMemo(
+    () => getBayHeaderTexture(meta.code, meta.title, meta.subtitle, meta.accentColor),
+    [meta.code, meta.title, meta.subtitle, meta.accentColor]
+  );
+
+  const upperRailTex = useMemo(
+    () =>
+      getShelfPriceRailTexture(
+        upperLeft?.name ?? 'OTC 01',
+        `$${(upperLeft?.price ?? 0).toFixed(2)}`,
+        upperRight?.name ?? 'OTC 02',
+        `$${(upperRight?.price ?? 0).toFixed(2)}`,
+        meta.accentColor
+      ),
+    [upperLeft, upperRight, meta.accentColor]
+  );
+
+  const lowerRailTex = useMemo(
+    () =>
+      getShelfPriceRailTexture(
+        lowerLeft?.name ?? 'OTC 03',
+        `$${(lowerLeft?.price ?? 0).toFixed(2)}`,
+        lowerRight?.name ?? 'OTC 04',
+        `$${(lowerRight?.price ?? 0).toFixed(2)}`,
+        meta.accentColor
+      ),
+    [lowerLeft, lowerRight, meta.accentColor]
+  );
+
+  const { width, height, depth } = transform;
+  const frameThick = 0.062;
+
+  return (
+    <group
+      position={transform.position}
+      rotation={[0, transform.rotationY, 0]}
+      onClick={(e) => {
+        if (!isDragClick()) return;
+        e.stopPropagation();
+        onSelect();
+      }}
+    >
+      {/* Recessed Honed Warm Limestone Alcove Backboard (#CFC7BA — matte honed finish, zero center hotspot) */}
+      <mesh position={[0, 0, -depth / 2]} receiveShadow>
+        <boxGeometry args={[width, height, 0.04]} />
+        <meshStandardMaterial
+          map={travertineTex}
+          color="#CFC7BA"
+          roughness={0.88}
+          metalness={0.01}
+        />
+      </mesh>
+
+      {/* Subtle Brushed Antique Brass Recessed Vertical Standards */}
+      {[-width * 0.44, 0, width * 0.44].map((xPos, i) => (
+        <mesh key={i} position={[xPos, 0, -depth / 2 + 0.022]}>
+          <boxGeometry args={[0.011, height - 0.06, 0.008]} />
+          <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+        </mesh>
+      ))}
+
+      {/* Beveled Deep Smoked Walnut Vitrine Frame */}
+      <RoundedBox
+        args={[width + frameThick * 2, frameThick, depth + 0.07]}
+        radius={0.01}
+        smoothness={4}
+        position={[0, height / 2 + frameThick / 2, 0.005]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial map={walnutTex} roughnessMap={walnutRough} roughness={0.54} metalness={0.05} />
+      </RoundedBox>
+      <RoundedBox
+        args={[width + frameThick * 2, frameThick, depth + 0.07]}
+        radius={0.01}
+        smoothness={4}
+        position={[0, -height / 2 - frameThick / 2, 0.005]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial map={walnutTex} roughnessMap={walnutRough} roughness={0.54} metalness={0.05} />
+      </RoundedBox>
+      <RoundedBox
+        args={[frameThick, height + 0.01, depth + 0.07]}
+        radius={0.01}
+        smoothness={4}
+        position={[-width / 2 - frameThick / 2, 0, 0.005]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial map={walnutTex} roughnessMap={walnutRough} roughness={0.54} metalness={0.05} />
+      </RoundedBox>
+      <RoundedBox
+        args={[frameThick, height + 0.01, depth + 0.07]}
+        radius={0.01}
+        smoothness={4}
+        position={[width / 2 + frameThick / 2, 0, 0.005]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial map={walnutTex} roughnessMap={walnutRough} roughness={0.54} metalness={0.05} />
+      </RoundedBox>
+
+      {/* Integrated Beveled Smoked-Walnut Lower Millwork Drawer Cabinet beneath Vitrine */}
+      <group position={[0, -height / 2 - 0.39, -0.005]}>
+        <mesh position={[0, 0.04, -0.01]} receiveShadow>
+          <boxGeometry args={[width + frameThick * 2, 0.64, depth + 0.02]} />
+          <meshStandardMaterial color="#271D15" roughness={0.82} />
+        </mesh>
+        <mesh position={[0, -0.32, -0.02]} receiveShadow>
+          <boxGeometry args={[width + frameThick * 2 - 0.06, 0.11, depth - 0.04]} />
+          <meshStandardMaterial color="#2B2017" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, -0.365, depth / 2 - 0.03]}>
+          <boxGeometry args={[width + frameThick * 2 - 0.06, 0.016, 0.008]} />
+          <meshStandardMaterial color="#BFA065" roughness={0.26} metalness={0.85} />
+        </mesh>
+        {[-0.25, 0.25].map((xFrac, colIdx) => {
+          const drawerW = (width + frameThick * 2) * 0.5 - 0.022;
+          return [0.19, -0.12].map((dy, rowIdx) => (
+            <group key={`${colIdx}-${rowIdx}`} position={[(width + frameThick * 2) * xFrac, dy, depth / 2]}>
+              <RoundedBox
+                args={[drawerW, 0.285, 0.032]}
+                radius={0.008}
+                smoothness={3}
+                castShadow
+                receiveShadow
+              >
+                <meshStandardMaterial
+                  map={walnutTex}
+                  roughnessMap={walnutRough}
+                  color={(colIdx + rowIdx) % 2 === 0 ? '#C8BCB0' : '#BEAFA2'}
+                  roughness={0.55}
+                  metalness={0.05}
+                />
+              </RoundedBox>
+              {/* Satin brushed antique brass pull */}
+              <RoundedBox
+                args={[drawerW * 0.22, 0.011, 0.018]}
+                radius={0.003}
+                smoothness={2}
+                position={[0, 0.06, 0.022]}
+                castShadow
+              >
+                <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+              </RoundedBox>
+            </group>
+          ));
+        })}
+      </group>
+
+      {/* Two Brass-Trimmed Honed Limestone Shelf Decks + Warm 3000K Under-Shelf Cove Lights */}
+      {[
+        { y: 0.145, railTex: upperRailTex },
+        { y: -0.355, railTex: lowerRailTex },
+      ].map(({ y, railTex }, idx) => (
+        <group key={idx} position={[0, y, 0.01]}>
+          <RoundedBox
+            args={[width - 0.02, 0.028, depth - 0.01]}
+            radius={0.005}
+            smoothness={3}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial
+              map={travertineTex}
+              color="#DDD5C8"
+              roughness={0.42}
+              metalness={0.05}
+            />
+          </RoundedBox>
+          {/* Sleek Brass-Edged Front Price-Rail Tag Strip */}
+          <mesh position={[0, 0, (depth - 0.01) / 2 + 0.003]}>
+            <planeGeometry args={[width - 0.04, 0.036]} />
+            <meshStandardMaterial map={railTex} roughness={0.52} />
+          </mesh>
+          {/* Architectural 3000K Warm Recessed Under-Shelf Cove Light Strip */}
+          <mesh position={[0, -0.016, depth / 2 - 0.055]}>
+            <boxGeometry args={[width - 0.12, 0.009, 0.014]} />
+            <meshStandardMaterial
+              color="#fff4e0"
+              emissive="#FFE0B2"
+              emissiveIntensity={active ? 2.2 : 1.85}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Top Soffit 3000K Warm Recessed Cove Light Strip */}
+      <mesh position={[0, height / 2 - 0.012, 0.035]}>
+        <boxGeometry args={[width - 0.1, 0.01, 0.018]} />
+        <meshStandardMaterial
+          color="#fff4e0"
+          emissive="#FFE0B2"
+          emissiveIntensity={active ? 2.2 : 1.95}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Balanced Dual Warm Local Light Pools illuminating left & right display items evenly (zero center hotspot) */}
+      <pointLight
+        position={[-width * 0.28, 0.44, 0.68]}
+        color="#FFE2B8"
+        intensity={active ? 0.55 : 0.36}
+        distance={3.6}
+        decay={2}
+      />
+      <pointLight
+        position={[width * 0.28, 0.44, 0.68]}
+        color="#FFE2B8"
+        intensity={active ? 0.55 : 0.36}
+        distance={3.6}
+        decay={2}
+      />
+
+      {/* Beveled Walnut-Framed Category Bay Header Plaque */}
+      <RoundedBox
+        args={[width * 0.72, 0.23, 0.028]}
+        radius={0.007}
+        smoothness={3}
+        position={[0, height / 2 + 0.22, 0.018]}
+        castShadow
+      >
+        <meshStandardMaterial map={walnutTex} roughness={0.52} metalness={0.05} />
+      </RoundedBox>
+      <mesh position={[0, height / 2 + 0.22, 0.034]}>
+        <planeGeometry args={[width * 0.7, 0.205]} />
+        <meshStandardMaterial map={headerTex} roughness={0.46} metalness={0.04} />
+      </mesh>
+    </group>
+  );
+};
+
+export const Architecture: React.FC<ArchitectureProps> = ({
+  activeZone,
+  onSelectZone,
+  isDragClick,
+}) => {
+  const stoneRoughness = useMemo(() => getStoneRoughnessTexture(), []);
+  const plasterTex = useMemo(() => getLimewashPlasterTexture(3, 2), []);
+  const walnutTex = useMemo(() => getOakWoodTexture(2, 1), []);
+  const mainSignTex = useMemo(() => getMainPharmacySignTexture(), []);
+
+  return (
+    <group>
+      {/* ===== SATIN HONED LIMESTONE REFLECTIVE FLOOR (MeshReflectorMaterial) ===== */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+        <planeGeometry args={[ROOM.width, ROOM.depth]} />
+        <MeshReflectorMaterial
+          mirror={0.25}
+          blur={[350, 120]}
+          resolution={512}
+          mixBlur={0.9}
+          mixStrength={0.32}
+          roughness={0.62}
+          roughnessMap={stoneRoughness}
+          depthScale={0.5}
+          minDepthThreshold={0.4}
+          maxDepthThreshold={1.4}
+          color="#B8B0A4"
+          metalness={0.08}
+        />
+      </mesh>
+
+      {/* Subtle Honed Limestone Floor Architectural Joint Grid */}
+      {[-2.15, 0, 2.15].map((pos) => (
+        <React.Fragment key={pos}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[pos, 0.001, 0]}>
+            <planeGeometry args={[0.007, ROOM.depth]} />
+            <meshStandardMaterial color="#9C9386" roughness={0.85} transparent opacity={0.45} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, pos]}>
+            <planeGeometry args={[ROOM.width, 0.007]} />
+            <meshStandardMaterial color="#9C9386" roughness={0.85} transparent opacity={0.45} />
+          </mesh>
+        </React.Fragment>
+      ))}
+
+      {/* Single-sided Warm Travertine Plaster Ceiling (invisible from aerial overview, sculpted cove glow inside) */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM.height, 0]}>
+        <planeGeometry args={[ROOM.width, ROOM.depth]} />
+        <meshStandardMaterial
+          color="#D8D0C4"
+          emissive="#cfc6b8"
+          emissiveIntensity={0.26}
+          roughness={0.92}
+          metalness={0.01}
+          side={THREE.FrontSide}
+        />
+      </mesh>
+
+      {/* Recessed Architectural Warm 3200K Ceiling Linear Diffusers */}
+      {[-2.35, 0, 2.35].map((zPos, idx) => (
+        <mesh
+          key={idx}
+          rotation={[Math.PI / 2, 0, 0]}
+          position={[0, ROOM.height - 0.008, zPos]}
+        >
+          <planeGeometry args={[6.4, 0.65]} />
+          <meshStandardMaterial
+            color="#fff8ec"
+            emissive="#FFEAD0"
+            emissiveIntensity={1.25}
+            toneMapped={false}
+            side={THREE.FrontSide}
+          />
+        </mesh>
+      ))}
+
+      {/* Moody Warm Architectural Travertine Plaster Outer Walls (#CFC7BA–#DDD6C9) */}
+      <mesh position={[0, ROOM.height / 2, -ROOM.halfD - 0.08]} receiveShadow>
+        <boxGeometry args={[ROOM.width + 0.4, ROOM.height, 0.16]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+      <mesh position={[-ROOM.halfW - 0.08, ROOM.height / 2, 0]} receiveShadow>
+        <boxGeometry args={[0.16, ROOM.height, ROOM.depth + 0.4]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+      <mesh position={[ROOM.halfW + 0.08, ROOM.height / 2, 0]} receiveShadow>
+        <boxGeometry args={[0.16, ROOM.height, ROOM.depth + 0.4]} />
+        <meshStandardMaterial map={plasterTex} roughness={0.88} metalness={0.02} />
+      </mesh>
+      {/* Single-sided front wall facing inward */}
+      <mesh position={[0, ROOM.height / 2, ROOM.halfD]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[ROOM.width, ROOM.height]} />
+        <meshStandardMaterial
+          map={plasterTex}
+          roughness={0.88}
+          metalness={0.02}
+          side={THREE.FrontSide}
+        />
+      </mesh>
+
+      {/* ===== SIGNATURE BACK WALL: FLOOR-TO-CEILING SMOKED WALNUT PRESCRIPTION DRAWERS ===== */}
+      <PrescriptionDrawerBank
+        position={[-2.78, 0, -ROOM.halfD + 0.02]}
+        width={2.88}
+        columns={[
+          { label: 'A–D', code: '01' },
+          { label: 'E–L', code: '02' },
+        ]}
+      />
+      <PrescriptionDrawerBank
+        position={[2.78, 0, -ROOM.halfD + 0.02]}
+        width={2.88}
+        columns={[
+          { label: 'M–R', code: '03' },
+          { label: 'S–Z', code: '04' },
+        ]}
+      />
+
+      {/* Warm Travertine Side Wall Sections with Smoked Walnut & Brass Baseboard */}
+      <TravertineWallSection
+        position={[-ROOM.halfW + 0.01, 0, -2.61]}
+        rotationY={Math.PI / 2}
+        length={3.18}
+      />
+      <TravertineWallSection
+        position={[-ROOM.halfW + 0.01, 0, 2.96]}
+        rotationY={Math.PI / 2}
+        length={2.48}
+      />
+      <TravertineWallSection
+        position={[ROOM.halfW - 0.01, 0, -2.61]}
+        rotationY={-Math.PI / 2}
+        length={3.18}
+      />
+      <TravertineWallSection
+        position={[ROOM.halfW - 0.01, 0, 2.96]}
+        rotationY={-Math.PI / 2}
+        length={2.48}
+      />
+
+      {/* ===== CENTER BACK WALL SIGNAGE: WALNUT-FRAMED + DISPENSARY 01 WITH WARM BACKLIT HALO ===== */}
+      <group position={[0, 3.13, -ROOM.halfD + 0.07]}>
+        <mesh position={[0, 0, -0.014]}>
+          <boxGeometry args={[2.58, 0.45, 0.012]} />
+          <meshStandardMaterial
+            color="#fff4e0"
+            emissive="#FFE0B2"
+            emissiveIntensity={1.6}
+            toneMapped={false}
+          />
+        </mesh>
+        <RoundedBox args={[2.54, 0.42, 0.032]} radius={0.008} smoothness={3} castShadow>
+          <meshStandardMaterial map={walnutTex} roughness={0.52} metalness={0.05} />
+        </RoundedBox>
+        <mesh position={[0, 0, 0.018]}>
+          <planeGeometry args={[2.46, 0.37]} />
+          <meshStandardMaterial map={mainSignTex} roughness={0.44} metalness={0.04} />
+        </mesh>
+      </group>
+
+      {/* ===== MINIMALIST ARCHITECTURAL STONEWARE VESSELS WITH SCULPTURAL DRIED BRANCHES ===== */}
+      <ArchitecturalFloorVessel position={[-2.38, 0, -2.55]} scale={1.08} />
+      <ArchitecturalFloorVessel position={[2.38, 0, -2.55]} scale={1.0} />
+
+      {/* ===== THREE RECESSED WALNUT & LIMESTONE DISPLAY VITRINES ===== */}
+      <PharmacyShelfBay
+        bayId="relief"
+        active={activeZone === 'relief'}
+        onSelect={() => onSelectZone('relief')}
+        isDragClick={isDragClick}
+      />
+      <PharmacyShelfBay
+        bayId="daily"
+        active={activeZone === 'daily'}
+        onSelect={() => onSelectZone('daily')}
+        isDragClick={isDragClick}
+      />
+      <PharmacyShelfBay
+        bayId="firstaid"
+        active={activeZone === 'firstaid'}
+        onSelect={() => onSelectZone('firstaid')}
+        isDragClick={isDragClick}
+      />
+    </group>
+  );
+};
