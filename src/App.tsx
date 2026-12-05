@@ -381,9 +381,10 @@ export default function App() {
         }}
       />
 
-      {/* Interactive Pharmacist Consultation Drawer (non-blocking right edge) */}
+      {/* Interactive Pharmacist Concierge Panel (bottom-left portrait card) */}
       <PharmacistChatPanel
         open={chatOpen}
+        isFetching={operatorPhase === 'fetching'}
         trayMedicineIds={trayMedicines.map((m) => m.id)}
         onClose={() => {
           setChatOpen(false);

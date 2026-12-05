@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUp, Check, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowUp, Check, Plus, X } from 'lucide-react';
 import {
   getPharmacistResponse,
   PharmacistFollowUp,
-  STARTER_PROMPTS,
 } from '../data/pharmacistAssistant';
+import { PharmacistPortrait } from './PharmacistPortrait';
 import { Medicine } from '../types';
 
 interface ChatMessage {
@@ -18,42 +18,98 @@ interface ChatMessage {
 
 interface PharmacistChatPanelProps {
   open: boolean;
+  isFetching?: boolean;
   trayMedicineIds: string[];
   onClose: () => void;
   onUserSend: () => void;
   onDispenseMedicine: (medicine: Medicine) => void;
 }
 
-const INITIAL_MESSAGE: ChatMessage = {
-  id: 'welcome',
-  sender: 'pharmacist',
-  text: 'Good evening. Tell me what you are feeling or ask about any formulation—I can recommend options and dispense them straight to the counter tray.',
+const INITIAL_GREETING =
+  "Hey — I'm your Dispensary 01 pharmacist. Tell me what you're feeling or ask about any item.";
+
+const QUICK_PILLS = ['Headache & fever', 'Trouble sleeping', 'Daily vitamins'];
+
+/** Minimal geometric dotted radial circle SVG (two concentric rings of crisp white dots) */
+const DottedRadialIcon: React.FC<{ active: boolean }> = ({ active }) => {
+  const outerDots = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2;
+    return { cx: 11 + Math.cos(a) * 8.4, cy: 11 + Math.sin(a) * 8.4 };
+  });
+  const innerDots = Array.from({ length: 6 }, (_, i) => {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    return { cx: 11 + Math.cos(a) * 4.3, cy: 11 + Math.sin(a) * 4.3 };
+  });
+
+  return (
+    <motion.svg
+      width="22"
+      height="22"
+      viewBox="0 0 22 22"
+      fill="none"
+      aria-hidden="true"
+      animate={
+        active
+          ? { rotate: 360, opacity: [0.65, 1, 0.65] }
+          : { rotate: 0, opacity: 0.72 }
+      }
+      transition={
+        active
+          ? {
+              rotate: { duration: 4.2, repeat: Infinity, ease: 'linear' },
+              opacity: { duration: 1.4, repeat: Infinity, ease: 'easeInOut' },
+            }
+          : { duration: 0.4 }
+      }
+      className="shrink-0 text-[#F5F3EE]"
+    >
+      {outerDots.map((d, i) => (
+        <circle key={`o-${i}`} cx={d.cx} cy={d.cy} r="1.05" fill="currentColor" opacity="0.88" />
+      ))}
+      {innerDots.map((d, i) => (
+        <circle key={`i-${i}`} cx={d.cx} cy={d.cy} r="0.95" fill="currentColor" opacity="0.58" />
+      ))}
+      <circle cx="11" cy="11" r="0.9" fill="currentColor" opacity="0.4" />
+    </motion.svg>
+  );
 };
 
 export const PharmacistChatPanel: React.FC<PharmacistChatPanelProps> = ({
   open,
+  isFetching = false,
   trayMedicineIds,
   onClose,
   onUserSend,
   onDispenseMedicine,
 }) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const [activeTab, setActiveTab] = useState<'chat' | 'info'>('chat');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
+  const [isReplying, setIsReplying] = useState(false);
   const [dispensedIds, setDispensedIds] = useState<string[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const replyTimerRef = useRef<number | null>(null);
+
+  const hasConversation = messages.length > 0;
 
   useEffect(() => {
-    if (open) {
-      window.setTimeout(() => inputRef.current?.focus(), 140);
+    if (open && activeTab === 'chat') {
+      window.setTimeout(() => inputRef.current?.focus(), 160);
     }
-  }, [open]);
+  }, [open, activeTab]);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, open]);
+  }, [messages, isReplying, open, activeTab]);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current) window.clearTimeout(replyTimerRef.current);
+    };
+  }, []);
 
   const sendMessage = (text: string) => {
     const trimmed = text.trim();
@@ -66,17 +122,22 @@ export const PharmacistChatPanel: React.FC<PharmacistChatPanelProps> = ({
       text: trimmed,
     };
 
-    const reply = getPharmacistResponse(trimmed);
-    const rphMsg: ChatMessage = {
-      id: `r-${Date.now() + 1}`,
-      sender: 'pharmacist',
-      text: reply.text,
-      dispenseItems: reply.dispenseItems,
-      followUp: reply.followUp,
-    };
-
-    setMessages((prev) => [...prev, userMsg, rphMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInput('');
+    setIsReplying(true);
+
+    const reply = getPharmacistResponse(trimmed);
+    replyTimerRef.current = window.setTimeout(() => {
+      const rphMsg: ChatMessage = {
+        id: `r-${Date.now() + 1}`,
+        sender: 'pharmacist',
+        text: reply.text,
+        dispenseItems: reply.dispenseItems,
+        followUp: reply.followUp,
+      };
+      setMessages((prev) => [...prev, rphMsg]);
+      setIsReplying(false);
+    }, 240);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -96,165 +157,241 @@ export const PharmacistChatPanel: React.FC<PharmacistChatPanelProps> = ({
       {open && (
         <motion.aside
           role="dialog"
-          aria-label="Pharmacist Consultation"
-          initial={{ opacity: 0, x: 22, y: 10, scale: 0.97 }}
+          aria-label="Pharmacist Concierge Consultation"
+          initial={{ opacity: 0, x: -20, y: 24, scale: 0.96 }}
           animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-          exit={{ opacity: 0, x: 18, y: 8, scale: 0.97 }}
-          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed right-6 bottom-20 z-30 flex w-[368px] max-w-[calc(100vw-3rem)] max-h-[min(510px,calc(100vh-156px))] flex-col overflow-hidden rounded-[18px] border border-white/[0.11] bg-[#111312]/[0.86] text-[#F5F3EE] backdrop-blur-2xl shadow-[0_32px_80px_-16px_rgba(0,0,0,0.58)]"
+          exit={{ opacity: 0, x: -16, y: 18, scale: 0.96 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 28, mass: 0.75 }}
+          className="fixed left-6 bottom-20 z-30 flex h-[520px] max-h-[calc(100vh-120px)] w-[340px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#10100F] text-[#F5F3EE] shadow-[0_32px_80px_rgba(0,0,0,0.65)]"
         >
-          {/* Header */}
-          <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#DFC088]/35 bg-[#DFC088]/10 text-[#DFC088]">
-                <svg width="9" height="9" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                  <path
-                    d="M5.5 0.75V10.25M0.75 5.5H10.25"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="square"
-                  />
-                </svg>
-              </span>
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5F3EE]">
-                  Pharmacist Consultation
-                </div>
-                <div className="mt-0.5 text-[10px] tracking-[0.04em] text-[#F5F3EE]/50">
-                  Registered Pharmacist · Counter 01
-                </div>
-              </div>
+          {/* ===== TOP FLOATING HEADER OVERLAY (Chat | Info + Circular Close) ===== */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 pt-4">
+            <div className="pointer-events-auto flex items-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab('chat')}
+                className={`text-[12.5px] tracking-[-0.01em] transition-colors focus:outline-none ${
+                  activeTab === 'chat'
+                    ? 'font-medium text-[#F5F3EE]'
+                    : 'font-normal text-white/45 hover:text-white/75'
+                }`}
+              >
+                Chat
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('info')}
+                className={`text-[12.5px] tracking-[-0.01em] transition-colors focus:outline-none ${
+                  activeTab === 'info'
+                    ? 'font-medium text-[#F5F3EE]'
+                    : 'font-normal text-white/45 hover:text-white/75'
+                }`}
+              >
+                Info
+              </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close pharmacist consultation"
-              className="-mr-1 p-1 text-[#F5F3EE]/50 transition-colors hover:text-[#F5F3EE] focus:outline-none"
+              aria-label="Close pharmacist chat"
+              className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80 backdrop-blur-md transition hover:bg-white/20 hover:text-white focus:outline-none"
             >
-              <X className="h-4 w-4 stroke-[1.6]" />
+              <X className="h-3.5 w-3.5 stroke-[1.8]" />
             </button>
           </div>
 
-          {/* Conversation Thread */}
-          <div
-            ref={scrollRef}
-            className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4"
-          >
-            {messages.map((msg) => (
+          {activeTab === 'chat' ? (
+            <>
+              {/* ===== SEAMLESS STUDIO PORTRAIT OF OUR 3D PHARMACIST (Collapses gently once chatting) ===== */}
+              <motion.div
+                initial={false}
+                animate={{ height: hasConversation ? 124 : 268 }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                className="relative shrink-0 w-full overflow-hidden"
+              >
+                <PharmacistPortrait compact={hasConversation} />
+              </motion.div>
+
+              {/* ===== BUBBLE-FREE EDITORIAL MESSAGE STREAM ===== */}
               <div
-                key={msg.id}
-                className={`flex flex-col ${
-                  msg.sender === 'user' ? 'items-end' : 'items-start'
+                ref={scrollRef}
+                className={`relative z-10 flex-1 overflow-y-auto px-5 ${
+                  hasConversation ? 'pt-1 pb-3 space-y-4' : '-mt-6 pb-2'
                 }`}
               >
-                <div
-                  className={`max-w-[88%] rounded-[13px] px-3.5 py-2.5 text-[13px] leading-[1.5] ${
-                    msg.sender === 'user'
-                      ? 'bg-[#F5F3EE] text-[#141413] font-medium'
-                      : 'border border-white/[0.08] bg-white/[0.05] text-[#F5F3EE]/92'
-                  }`}
-                >
-                  {msg.text}
-                </div>
-
-                {/* One-click 3D Dispense Suggestion Chips */}
-                {msg.sender === 'pharmacist' &&
-                  msg.dispenseItems &&
-                  msg.dispenseItems.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5 max-w-[94%]">
-                      {msg.dispenseItems.map((med) => {
-                        const placed = isOnTray(med.id);
-                        return (
-                          <button
-                            key={med.id}
-                            type="button"
-                            onClick={() => handleDispenseClick(med)}
-                            className={`flex items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-[11.5px] font-medium tracking-[-0.01em] transition-all focus:outline-none ${
-                              placed
-                                ? 'border-[#6EA88A]/40 bg-[#1E4335]/60 text-[#D9EFE2]'
-                                : 'border-[#DFC088]/35 bg-[#DFC088]/[0.12] text-[#F5EAD3] hover:border-[#DFC088]/70 hover:bg-[#DFC088]/[0.22] active:scale-[0.98]'
-                            }`}
-                          >
-                            {placed ? (
-                              <Check className="h-3 w-3 shrink-0 text-[#86D2A8]" />
-                            ) : (
-                              <Plus className="h-3 w-3 shrink-0 text-[#DFC088]" />
-                            )}
-                            <span>
-                              {placed
-                                ? `On Tray · ${med.name}`
-                                : `Dispense ${med.name} to Tray`}
-                            </span>
-                            {!placed && (
-                              <span className="ml-0.5 text-[10.5px] text-[#F5EAD3]/60 tabular-nums">
-                                ${med.price.toFixed(2)}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
+                {!hasConversation ? (
+                  /* Initial Editorial Greeting & 3 High-Contrast Quick Pills */
+                  <div>
+                    <div className="mb-1.5 text-[11.5px] font-normal text-white/45">
+                      Pharmacist
                     </div>
-                  )}
+                    <p className="text-[15px] font-normal leading-[1.45] tracking-[-0.015em] text-[#F5F3EE]">
+                      {INITIAL_GREETING}
+                    </p>
 
-                {/* Contextual Pharmacist Follow-Up Prompt */}
-                {msg.sender === 'pharmacist' && msg.followUp && (
-                  <button
-                    type="button"
-                    onClick={() => handleDispenseClick(msg.followUp!.medicine)}
-                    className="mt-1.5 flex items-center gap-1.5 rounded-[9px] border border-white/[0.10] bg-white/[0.03] px-2.5 py-1.5 text-left text-[11px] text-[#F5F3EE]/70 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-[#F5F3EE] focus:outline-none"
-                  >
-                    <Sparkles className="h-3 w-3 shrink-0 text-[#DFC088]" />
-                    <span>{msg.followUp.prompt}</span>
-                  </button>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {QUICK_PILLS.map((pill, idx) => (
+                        <button
+                          key={pill}
+                          type="button"
+                          onClick={() => sendMessage(pill)}
+                          className={
+                            idx === 0
+                              ? 'rounded-full bg-[#F5F3EE] px-4 py-2 text-[12.5px] font-medium tracking-[-0.01em] text-[#10100F] transition hover:bg-white active:scale-[0.98] focus:outline-none'
+                              : 'rounded-full bg-white/[0.08] px-4 py-2 text-[12.5px] font-normal tracking-[-0.01em] text-white/75 transition hover:bg-white/[0.14] hover:text-white active:scale-[0.98] focus:outline-none'
+                          }
+                        >
+                          {pill}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  /* Active Conversation Thread */
+                  <>
+                    {messages.map((msg) =>
+                      msg.sender === 'user' ? (
+                        <div key={msg.id} className="flex justify-end">
+                          <div className="max-w-[84%] rounded-[16px] bg-white/[0.09] px-3.5 py-2 text-[13px] leading-[1.42] text-white/90">
+                            {msg.text}
+                          </div>
+                        </div>
+                      ) : (
+                        <div key={msg.id} className="flex flex-col items-start">
+                          <div className="mb-1 text-[11px] font-normal text-white/40">
+                            Pharmacist
+                          </div>
+                          <p className="text-[13.5px] font-normal leading-[1.5] tracking-[-0.01em] text-[#F5F3EE]">
+                            {msg.text}
+                          </p>
+
+                          {/* Solid White Rounded-Full Inline Dispense Pills */}
+                          {msg.dispenseItems && msg.dispenseItems.length > 0 && (
+                            <div className="mt-2.5 flex flex-wrap gap-1.5">
+                              {msg.dispenseItems.map((med) => {
+                                const placed = isOnTray(med.id);
+                                return (
+                                  <button
+                                    key={med.id}
+                                    type="button"
+                                    onClick={() => handleDispenseClick(med)}
+                                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-medium tracking-[-0.01em] transition active:scale-[0.98] focus:outline-none ${
+                                      placed
+                                        ? 'bg-white/[0.10] text-white/75'
+                                        : 'bg-[#F5F3EE] text-[#10100F] hover:bg-white'
+                                    }`}
+                                  >
+                                    {placed ? (
+                                      <Check className="h-3 w-3 shrink-0 text-[#7AD0A1]" />
+                                    ) : (
+                                      <Plus className="h-3 w-3 shrink-0 stroke-[2.2]" />
+                                    )}
+                                    <span>
+                                      {placed ? `On Tray · ${med.name}` : `Dispense ${med.name}`}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Subtle Contextual Follow-Up Pill */}
+                          {msg.followUp && (
+                            <button
+                              type="button"
+                              onClick={() => handleDispenseClick(msg.followUp!.medicine)}
+                              className="mt-2 rounded-full bg-white/[0.07] px-3.5 py-1.5 text-left text-[11px] text-white/65 transition hover:bg-white/[0.13] hover:text-white focus:outline-none"
+                            >
+                              {msg.followUp.prompt}
+                            </button>
+                          )}
+                        </div>
+                      )
+                    )}
+                  </>
                 )}
               </div>
-            ))}
 
-            {/* 3 Subtle Starter Prompt Chips when first opened */}
-            {messages.length === 1 && (
-              <div className="pt-1">
-                <div className="mb-2 text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#F5F3EE]/40">
-                  Suggested Questions
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {STARTER_PROMPTS.map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      onClick={() => sendMessage(prompt)}
-                      className="rounded-full border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-[11.5px] text-[#F5F3EE]/80 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white focus:outline-none"
+              {/* ===== MINIMAL BORDERLESS BOTTOM INPUT BAR WITH DOTTED RADIAL ICON ===== */}
+              <form
+                onSubmit={handleSubmit}
+                className="flex shrink-0 items-center gap-3 bg-[#10100F] px-5 py-4"
+              >
+                <DottedRadialIcon active={isReplying || isFetching} />
+
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask me anything..."
+                  className="flex-1 bg-transparent text-[13.5px] text-[#F5F3EE] placeholder:text-white/40 focus:outline-none"
+                />
+
+                <AnimatePresence>
+                  {input.trim().length > 0 && (
+                    <motion.button
+                      key="send-arrow"
+                      type="submit"
+                      initial={{ opacity: 0, scale: 0.75 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.75 }}
+                      transition={{ duration: 0.16 }}
+                      aria-label="Send message"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5F3EE] text-[#10100F] transition hover:bg-white active:scale-95 focus:outline-none"
                     >
-                      {prompt}
-                    </button>
-                  ))}
+                      <ArrowUp className="h-3.5 w-3.5 stroke-[2.2]" />
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+              </form>
+            </>
+          ) : (
+            /* ===== MINIMAL MATTE-DARK APOTHECARY INFO SHEET ===== */
+            <div className="flex flex-1 flex-col justify-between px-5 pt-16 pb-5">
+              <div>
+                <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/40">
+                  APOTHECARY DIRECTORY
                 </div>
-              </div>
-            )}
-          </div>
+                <h2 className="mt-1.5 text-[20px] font-semibold tracking-[-0.025em] text-[#F5F3EE]">
+                  Dispensary 01
+                </h2>
+                <p className="mt-2 text-[13px] leading-[1.55] text-white/65">
+                  A curated 12-formulation over-the-counter botanical and clinical apothecary
+                  organized across Relief, Daily Care, and First Aid bays.
+                </p>
 
-          {/* Input Bar */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex shrink-0 items-center gap-2 border-t border-white/[0.08] bg-black/25 px-3.5 py-3"
-          >
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about symptoms, dosage, or stock…"
-              className="flex-1 bg-transparent px-1.5 text-[13px] text-[#F5F3EE] placeholder:text-[#F5F3EE]/38 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim()}
-              aria-label="Send message to pharmacist"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5F3EE] text-[#141413] transition hover:bg-white active:scale-95 disabled:opacity-25 focus:outline-none"
-            >
-              <ArrowUp className="h-4 w-4 stroke-[2]" />
-            </button>
-          </form>
+                <dl className="mt-6 border-t border-white/[0.08]">
+                  <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.08] py-3 text-[12px]">
+                    <dt className="text-white/45">Hours</dt>
+                    <dd className="font-medium tabular-nums text-[#F5F3EE]">
+                      Daily · 09:00 – 21:00
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.08] py-3 text-[12px]">
+                    <dt className="text-white/45">Counter</dt>
+                    <dd className="font-medium text-[#F5F3EE]">Registered Pharmacist (RPh)</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.08] py-3 text-[12px]">
+                    <dt className="text-white/45">OTC Guidance</dt>
+                    <dd className="text-right font-medium text-[#F5F3EE]">
+                      Non-prescription relief only
+                    </dd>
+                  </div>
+                </dl>
+
+                <p className="mt-4 text-[11.5px] leading-[1.5] text-white/45">
+                  Prescription-only items (such as antibiotics) require a valid physician order.
+                  Always consult a licensed clinician for persistent or severe symptoms.
+                </p>
+              </div>
+
+              <div className="border-t border-white/[0.08] pt-3.5 text-[10px] tracking-[0.04em] text-white/35">
+                Pharmacist 3D: restore50 · CC BY 4.0
+              </div>
+            </div>
+          )}
         </motion.aside>
       )}
     </AnimatePresence>
