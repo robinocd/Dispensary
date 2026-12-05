@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, MessageCircle, PenLine } from 'lucide-react';
+import { Bell, MessageCircle, PenLine, Volume2, VolumeX } from 'lucide-react';
 import { ZONES } from '../data/medicines';
 import { OperatorPhase, PrinterStatus, ZoneId } from '../types';
 
@@ -25,70 +25,6 @@ interface HUDProps {
   onOpenCheckout: () => void;
 }
 
-/** Animated 4-bar mini waveform (Audio ON) vs minimal muted resting bars (Audio OFF) */
-const AudioWaveformIcon: React.FC<{ muted: boolean }> = ({ muted }) => {
-  if (muted) {
-    return (
-      <div className="flex items-center gap-[2.5px] opacity-45" aria-hidden="true">
-        {[3, 3, 3, 3].map((h, i) => (
-          <span
-            key={i}
-            style={{ height: `${h}px` }}
-            className="w-[2px] rounded-full bg-[#F5F2EB]"
-          />
-        ))}
-      </div>
-    );
-  }
-
-  const barConfigs = [
-    { heights: [4, 11, 5, 9, 4], duration: 1.15, delay: 0 },
-    { heights: [9, 4, 13, 6, 9], duration: 0.95, delay: 0.12 },
-    { heights: [5, 13, 6, 11, 5], duration: 1.05, delay: 0.24 },
-    { heights: [7, 4, 10, 4, 7], duration: 1.2, delay: 0.08 },
-  ];
-
-  return (
-    <div className="flex h-3.5 items-center gap-[2.5px]" aria-hidden="true">
-      {barConfigs.map((cfg, i) => (
-        <motion.span
-          key={i}
-          animate={{ height: cfg.heights }}
-          transition={{
-            duration: cfg.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: cfg.delay,
-          }}
-          className="w-[2px] rounded-full bg-[#F5F2EB]"
-        />
-      ))}
-    </div>
-  );
-};
-
-/** Crisp animated mini progress ring for the Top Dynamic Status Island */
-const MiniProgressRing: React.FC<{ color: string }> = ({ color }) => (
-  <motion.svg
-    width="14"
-    height="14"
-    viewBox="0 0 14 14"
-    fill="none"
-    aria-hidden="true"
-    animate={{ rotate: 360 }}
-    transition={{ duration: 1.15, repeat: Infinity, ease: 'linear' }}
-    className="shrink-0"
-  >
-    <circle cx="7" cy="7" r="5" stroke="rgba(255,255,255,0.16)" strokeWidth="1.6" />
-    <path
-      d="M7 2 A5 5 0 0 1 12 7"
-      stroke={color}
-      strokeWidth="1.7"
-      strokeLinecap="round"
-    />
-  </motion.svg>
-);
-
 export const HUD: React.FC<HUDProps> = ({
   activeZone,
   muted,
@@ -109,14 +45,14 @@ export const HUD: React.FC<HUDProps> = ({
   onPackAllTray,
   onOpenCheckout,
 }) => {
-  // Dynamic Island Live Status Morph state
+  // Lightweight Dynamic Live Status inside top liquid-glass bar
   const liveStatus =
     printerStatus === 'printing'
-      ? { label: 'Printing receipt…', accent: '#D45534' }
+      ? { label: 'Printing...', accent: '#D45534' }
       : operatorPhase === 'fetching'
-        ? { label: 'Fetching item…', accent: '#D4AE6A' }
+        ? { label: 'Fetching...', accent: '#D4AE6A' }
         : operatorPhase === 'presenting'
-          ? { label: 'Dispensing…', accent: '#D4AE6A' }
+          ? { label: 'Dispensing...', accent: '#D4AE6A' }
           : null;
 
   // Actionable Contextual Micro-Pill above the Liquid-Glass Dock (zero permanent clutter)
@@ -147,40 +83,44 @@ export const HUD: React.FC<HUDProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20">
-      {/* ===== TOP-LEFT: BORDERLESS SWISS ARCHITECTURAL WORDMARK (left-7 top-6) ===== */}
-      <div className="pointer-events-none fixed left-7 top-6 z-20 flex h-10 items-center gap-2.5 select-none">
+      {/* ===== TOP-LEFT: BESPOKE SWISS / TOKYO FLAGSHIP APOTHECARY BRAND LOCKUP ===== */}
+      <div className="pointer-events-none fixed left-7 top-6 z-20 flex h-10 items-center gap-3 select-none">
+        {/* Custom 22x22 Chamfered Warm-Ivory Square with True Negative-Space Swiss Cross */}
         <svg
-          width="11"
-          height="11"
-          viewBox="0 0 11 11"
+          width="22"
+          height="22"
+          viewBox="0 0 22 22"
           fill="none"
           aria-hidden="true"
-          className="shrink-0 text-[#F5F3EE] drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]"
+          className="shrink-0 drop-shadow-[0_1px_6px_rgba(0,0,0,0.42)]"
         >
           <path
-            d="M5.5 0.75V10.25M0.75 5.5H10.25"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="square"
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M0 0H18L22 4V22H0V0ZM9.4 5.5H12.6V9.4H16.5V12.6H12.6V16.5H9.4V12.6H5.5V9.4H9.4V5.5Z"
+            fill="#F5F2EB"
           />
         </svg>
-        <h1 className="text-[12px] font-semibold uppercase tracking-[0.16em] leading-none text-[#F5F3EE] [text-shadow:0_1px_10px_rgba(0,0,0,0.48)]">
-          DISPENSARY 01
-        </h1>
+
+        <div className="flex items-center gap-2.5">
+          <h1 className="text-[14px] font-semibold leading-none tracking-[-0.03em] text-[#F7F4EC] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+            Dispensary
+          </h1>
+          <span aria-hidden="true" className="h-3 w-[1px] bg-white/25" />
+          <span className="text-[11.5px] font-medium leading-none tracking-[0.06em] text-[#F7F4EC]/65 tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]">
+            01
+          </span>
+        </div>
       </div>
 
-      {/* ===== TOP-CENTER: DOUBLE-BEZEL PRECISION INSTRUMENT & DYNAMIC STATUS ISLAND ===== */}
+      {/* ===== TOP-CENTER: ULTRA-CLEAN LIQUID-GLASS ARCHITECTURAL BAR ===== */}
       <div className="pointer-events-none fixed inset-x-0 top-6 z-20 hidden sm:flex justify-center">
         <motion.div
           layout
           transition={{ layout: { type: 'spring', stiffness: 420, damping: 34 } }}
-          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#121110]/65 p-[4px] backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]"
+          className="pointer-events-auto flex h-10 items-center gap-0.5 rounded-[14px] border border-white/[0.15] bg-[#181513]/45 p-[4px] backdrop-blur-2xl shadow-[0_12px_32px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.24)]"
         >
-          {/* Inner Recessed Matte Hardware Track */}
-          <nav
-            aria-label="Pharmacy Zones"
-            className="flex items-center gap-0.5 rounded-full bg-[#0A0909]/85 p-[3px] shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)]"
-          >
+          <nav aria-label="Pharmacy Zones" className="flex items-center gap-0.5">
             {ZONES.map((zone) => {
               const active = activeZone === zone.id;
               return (
@@ -188,48 +128,43 @@ export const HUD: React.FC<HUDProps> = ({
                   key={zone.id}
                   type="button"
                   onClick={() => onSelectZone(zone.id)}
-                  className={`relative rounded-full px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] transition-colors focus:outline-none ${
-                    active ? 'text-[#F7F4EC]' : 'text-white/50 hover:text-white/85'
+                  className={`relative flex h-8 items-center rounded-[10px] px-3.5 text-[12px] font-medium tracking-[-0.01em] transition-colors focus:outline-none ${
+                    active ? 'text-[#FAF8F4]' : 'text-white/55 hover:text-white/90'
                   }`}
                 >
                   {active && (
                     <motion.span
-                      layoutId="hud-convex-lens"
+                      layoutId="hud-glass-tab"
                       transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 rounded-full border border-white/[0.16] bg-gradient-to-b from-[#3B3632] via-[#262320] to-[#1A1816] shadow-[0_3px_10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1px_2px_rgba(0,0,0,0.5)]"
+                      className="absolute inset-0 rounded-[10px] border border-white/[0.18] bg-white/[0.15] shadow-[0_2px_8px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.3)]"
                     />
                   )}
-                  <span className="relative z-10 block leading-none pb-[2px]">
-                    {zone.shortLabel}
-                  </span>
-                  {active && (
-                    <motion.span
-                      layoutId="hud-brass-dot"
-                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      aria-hidden="true"
-                      className="absolute bottom-[3px] left-1/2 z-10 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AE6A] shadow-[0_0_6px_rgba(212,174,106,0.7)]"
-                    />
-                  )}
+                  <span className="relative z-10">{zone.shortLabel}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Dynamic Island Live Status Segment (smoothly expands inside same bezel) */}
+          {/* Lightweight Dynamic Live Status (smoothly expands inside same glass rail when active) */}
           <AnimatePresence mode="popLayout">
             {liveStatus && (
               <motion.div
                 key={liveStatus.label}
                 layout
-                initial={{ opacity: 0, width: 0, scale: 0.9 }}
-                animate={{ opacity: 1, width: 'auto', scale: 1 }}
-                exit={{ opacity: 0, width: 0, scale: 0.9 }}
-                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden"
+                initial={{ opacity: 0, width: 0 }}
+                animate={{ opacity: 1, width: 'auto' }}
+                exit={{ opacity: 0, width: 0 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center overflow-hidden"
               >
-                <div className="flex items-center gap-2 whitespace-nowrap rounded-full bg-[#0A0909]/85 py-[7px] pl-2.5 pr-3.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)]">
-                  <MiniProgressRing color={liveStatus.accent} />
-                  <span className="text-[11.5px] font-medium leading-none tracking-[-0.01em] text-[#F5F2EB] tabular-nums">
+                <span aria-hidden="true" className="mx-1.5 h-4 w-[1px] shrink-0 bg-white/[0.15]" />
+                <div className="flex items-center gap-2 whitespace-nowrap pl-1 pr-2.5">
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse"
+                    style={{ backgroundColor: liveStatus.accent }}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11.5px] font-medium tracking-[-0.01em] text-[#FAF8F4]/90 tabular-nums">
                     {liveStatus.label}
                   </span>
                 </div>
@@ -239,50 +174,60 @@ export const HUD: React.FC<HUDProps> = ({
         </motion.div>
       </div>
 
-      {/* Mobile Zone Switcher Fallback (matching double-bezel language) */}
+      {/* Mobile Zone Switcher Fallback (matching Liquid-Glass Bar) */}
       <div className="pointer-events-none fixed inset-x-0 top-[68px] z-20 flex sm:hidden justify-center px-4">
         <nav
           aria-label="Pharmacy Zones Mobile"
-          className="pointer-events-auto flex items-center rounded-full border border-white/[0.14] bg-[#121110]/65 p-[3.5px] backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]"
+          className="pointer-events-auto flex h-10 items-center gap-0.5 rounded-[14px] border border-white/[0.15] bg-[#181513]/45 p-[4px] backdrop-blur-2xl shadow-[0_12px_32px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.24)]"
         >
-          <div className="flex items-center gap-0.5 rounded-full bg-[#0A0909]/85 p-[2.5px] shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)]">
-            {ZONES.map((zone) => {
-              const active = activeZone === zone.id;
-              return (
-                <button
-                  key={zone.id}
-                  type="button"
-                  onClick={() => onSelectZone(zone.id)}
-                  className={`relative rounded-full px-3 py-1.5 text-[11.5px] font-medium transition-colors focus:outline-none ${
-                    active ? 'text-[#F7F4EC]' : 'text-white/50'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="hud-convex-lens-mobile"
-                      className="absolute inset-0 rounded-full border border-white/[0.16] bg-gradient-to-b from-[#3B3632] via-[#262320] to-[#1A1816]"
-                    />
-                  )}
-                  <span className="relative z-10">{zone.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
+          {ZONES.map((zone) => {
+            const active = activeZone === zone.id;
+            return (
+              <button
+                key={zone.id}
+                type="button"
+                onClick={() => onSelectZone(zone.id)}
+                className={`relative flex h-8 items-center rounded-[10px] px-3 text-[11.5px] font-medium transition-colors focus:outline-none ${
+                  active ? 'text-[#FAF8F4]' : 'text-white/55'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="hud-glass-tab-mobile"
+                    className="absolute inset-0 rounded-[10px] border border-white/[0.18] bg-white/[0.15]"
+                  />
+                )}
+                <span className="relative z-10">{zone.shortLabel}</span>
+              </button>
+            );
+          })}
         </nav>
       </div>
 
-      {/* ===== TOP-RIGHT: DOUBLE-BEZEL RECESSED AUDIO HARDWARE KEY ===== */}
+      {/* ===== TOP-RIGHT: LIQUID-GLASS SQUIRCLE STATIC SOUND FX TOGGLE ===== */}
       <div className="pointer-events-auto fixed right-7 top-6 z-20">
-        <button
-          type="button"
-          onClick={onToggleMute}
-          aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-[#121110]/65 p-[3.5px] backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] transition active:scale-[0.94] focus:outline-none"
-        >
-          <span className="flex h-full w-full items-center justify-center rounded-full border border-white/[0.12] bg-gradient-to-b from-[#2E2A27] via-[#1C1A18] to-[#131211] shadow-[inset_0_1px_0_rgba(255,255,255,0.26),inset_0_-1px_2px_rgba(0,0,0,0.65)] transition hover:from-[#38332F] hover:to-[#181614]">
-            <AudioWaveformIcon muted={muted} />
-          </span>
-        </button>
+        <div className="group relative">
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-label={muted ? 'Sound FX Muted — Click to enable' : 'Sound FX On — Click to mute'}
+            className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-white/[0.15] bg-[#181513]/45 backdrop-blur-2xl shadow-[0_12px_32px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.24)] transition-all hover:bg-[#181513]/65 active:scale-[0.96] focus:outline-none"
+          >
+            {muted ? (
+              <VolumeX className="h-4 w-4 stroke-[1.5] text-white/45" />
+            ) : (
+              <Volume2 className="h-4 w-4 stroke-[1.5] text-[#F5F2EB]" />
+            )}
+          </button>
+
+          {/* Clean Hover Tooltip explaining Sound FX toggle */}
+          <div
+            role="tooltip"
+            className="pointer-events-none absolute right-0 top-[calc(100%+8px)] translate-y-[-2px] whitespace-nowrap rounded-[8px] border border-white/[0.12] bg-[#141210]/85 px-2.5 py-1 text-[10.5px] font-medium tracking-[-0.01em] text-[#F5F2EB]/90 opacity-0 backdrop-blur-xl shadow-[0_8px_20px_rgba(0,0,0,0.4)] transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
+          >
+            {muted ? 'Sound FX Muted' : 'Sound FX On'}
+          </div>
+        </div>
       </div>
 
       {/* ===== BOTTOM-CENTER: CONTEXTUAL MICRO-PILL + UNIFIED LIQUID-GLASS TACTILE COMMAND DOCK ===== */}
