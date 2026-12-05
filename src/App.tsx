@@ -6,7 +6,7 @@ import { PharmacistChatPanel } from './components/PharmacistChatPanel';
 import { ProductCardModal } from './components/ProductCardModal';
 import { ReceiptModal } from './components/ReceiptModal';
 import { matchMedicinesFromNote } from './data/medicines';
-import { getShelfMedicineWorldTransform, PROPS } from './scene/layout';
+import { getCenteredTraySlotPosition, getShelfMedicineWorldTransform, PROPS } from './scene/layout';
 import { soundEngine } from './audio/soundEngine';
 import { CartItem, FlyingItem, Medicine, OperatorPhase, PrinterStatus, ZoneId } from './types';
 
@@ -22,7 +22,6 @@ export default function App() {
   const [notePlaced, setNotePlaced] = useState(false);
   const [trayMedicines, setTrayMedicines] = useState<Medicine[]>([]);
   const [operatorPhase, setOperatorPhase] = useState<OperatorPhase>('idle');
-  const [operatorCaption, setOperatorCaption] = useState<string | null>(null);
 
   // Interactive prop animation triggers
   const [bellRingSignal, setBellRingSignal] = useState(0);
@@ -110,7 +109,6 @@ export default function App() {
       soundEngine.playSoftTick(660);
       setActiveZone('counter');
       setOperatorPhase('fetching');
-      setOperatorCaption(`Retrieving ${medicine.name} from the dispensary.`);
 
       scheduleTimer(() => {
         setTrayMedicines((prev) =>
@@ -118,20 +116,11 @@ export default function App() {
         );
         soundEngine.playTrayPlace(0);
         setOperatorPhase('presenting');
-        setOperatorCaption(`${medicine.name} is ready on the tray — click to pack into your bag.`);
       }, 950);
 
       scheduleTimer(() => {
         setOperatorPhase('idle');
       }, 3400);
-
-      scheduleTimer(() => {
-        setOperatorCaption((curr) =>
-          curr === `${medicine.name} is ready on the tray — click to pack into your bag.`
-            ? null
-            : curr
-        );
-      }, 5400);
     },
     [scheduleTimer]
   );
@@ -152,14 +141,8 @@ export default function App() {
       setNoteModalOpen(false);
       soundEngine.playNotePlace();
       setOperatorPhase('listening');
-      setOperatorCaption('Note received on counter — tap the brass bell when ready.');
-      scheduleTimer(() => {
-        setOperatorCaption((curr) =>
-          curr === 'Note received on counter — tap the brass bell when ready.' ? null : curr
-        );
-      }, 5500);
     },
-    [scheduleTimer]
+    []
   );
 
   // Step 2: Ring Desk Bell -> Operator turns, fetches matching medicines, places onto tray
@@ -169,30 +152,20 @@ export default function App() {
 
     if (!notePlaced || !noteText.trim()) {
       setOperatorPhase('listening');
-      setOperatorCaption('Write your symptoms on the note pad, or browse Bays 01–03.');
       scheduleTimer(() => {
         setOperatorPhase('idle');
-        setOperatorCaption(null);
-      }, 3600);
+      }, 2400);
       return;
     }
 
     const matched = matchMedicinesFromNote(noteText);
     setNotePlaced(false);
     setOperatorPhase('fetching');
-      setOperatorCaption(
-        `Retrieving ${matched.length} curated ${
-          matched.length === 1 ? 'formulation' : 'formulations'
-        } from the dispensary.`
-      );
 
-      // Operator fetches & places boxes smoothly onto the serving tray one-by-one
-      scheduleTimer(() => {
-        setTrayMedicines(matched);
-        setOperatorPhase('presenting');
-        setOperatorCaption(
-          'Selections ready on the tray — click any box to pack into your bag.'
-        );
+    // Operator fetches & places boxes smoothly onto the serving tray one-by-one
+    scheduleTimer(() => {
+      setTrayMedicines(matched);
+      setOperatorPhase('presenting');
 
       matched.forEach((_, idx) => {
         scheduleTimer(() => {
@@ -204,12 +177,6 @@ export default function App() {
     scheduleTimer(() => {
       setOperatorPhase('idle');
     }, 4200);
-
-    scheduleTimer(() => {
-      setOperatorCaption((curr) =>
-        curr === 'Selections ready on the tray — click any box to pack into your bag.' ? null : curr
-      );
-    }, 6200);
   }, [notePlaced, noteText, scheduleTimer]);
 
   // Launch parabolic 3D flight arc into Paper Bag + increment cart
@@ -251,21 +218,29 @@ export default function App() {
   // Step 3: Click box on Serving Tray -> smoothly arcs into Paper Bag
   const handlePickFromTray = useCallback(
     (medicine: Medicine, worldPos: [number, number, number]) => {
-      setTrayMedicines((prev) => {
-        const remaining = prev.filter((m) => m.id !== medicine.id);
-        if (prev.length > 0 && remaining.length === 0) {
-          const allPackedMsg = "All packed in your bag. Tap Checkout whenever you're ready.";
-          setOperatorCaption(allPackedMsg);
-          scheduleTimer(() => {
-            setOperatorCaption((curr) => (curr === allPackedMsg ? null : curr));
-          }, 4000);
-        }
-        return remaining;
-      });
+      setTrayMedicines((prev) => prev.filter((m) => m.id !== medicine.id));
       launchBoxToBag(medicine, worldPos);
     },
-    [launchBoxToBag, scheduleTimer]
+    [launchBoxToBag]
   );
+
+  // One-click "Pack Bag" from contextual micro-pill above the liquid-glass dock
+  const handlePackAllTray = useCallback(() => {
+    setTrayMedicines((prev) => {
+      if (prev.length === 0) return prev;
+      prev.forEach((med, idx) => {
+        const startPos = getCenteredTraySlotPosition(idx, prev.length, med.dimensions[1]);
+        if (idx === 0) {
+          launchBoxToBag(med, startPos);
+        } else {
+          scheduleTimer(() => {
+            launchBoxToBag(med, startPos);
+          }, idx * 120);
+        }
+      });
+      return [];
+    });
+  }, [launchBoxToBag, scheduleTimer]);
 
   // Self-Browse Shelf Flow: Click shelf box -> open sleek floating Product Card
   const handleInspectShelfMedicine = useCallback((medicine: Medicine) => {
@@ -315,9 +290,7 @@ export default function App() {
     setNoteText('');
     setNotePlaced(false);
     setOperatorPhase('idle');
-    setOperatorCaption('Thank you for visiting Dispensary 01. Stay well.');
-    scheduleTimer(() => setOperatorCaption(null), 3500);
-  }, [clearScheduledTimers, scheduleTimer]);
+  }, [clearScheduledTimers]);
 
   const modalOpen = noteModalOpen || Boolean(inspectedMedicine) || checkoutOpen;
 
@@ -354,17 +327,19 @@ export default function App() {
         onFlightComplete={handleFlightComplete}
       />
 
-      {/* Ultra-Clean Floating HUD */}
+      {/* Liquid-Glass & Tactile Precision Hardware Navigation HUD */}
       <HUD
         activeZone={activeZone}
         muted={muted}
         bagCount={bagCount}
         bagTotal={bagTotal}
+        trayCount={trayMedicines.length}
         hasNote={notePlaced}
+        noteModalOpen={noteModalOpen}
         readyToRing={notePlaced}
         chatOpen={chatOpen}
         operatorPhase={operatorPhase}
-        operatorCaption={operatorCaption}
+        printerStatus={printerStatus}
         onSelectZone={handleSelectZone}
         onToggleMute={handleToggleMute}
         onOpenNoteModal={() => {
@@ -374,6 +349,7 @@ export default function App() {
         }}
         onToggleChat={handleToggleChat}
         onRingBell={handleRingBell}
+        onPackAllTray={handlePackAllTray}
         onOpenCheckout={() => {
           soundEngine.playSoftTick(580);
           setChatOpen(false);

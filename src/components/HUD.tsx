@@ -1,48 +1,154 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, MessageCircle, PenLine, Volume2, VolumeX } from 'lucide-react';
+import { Bell, MessageCircle, PenLine } from 'lucide-react';
 import { ZONES } from '../data/medicines';
-import { OperatorPhase, ZoneId } from '../types';
+import { OperatorPhase, PrinterStatus, ZoneId } from '../types';
 
 interface HUDProps {
   activeZone: ZoneId;
   muted: boolean;
   bagCount: number;
   bagTotal: number;
+  trayCount: number;
   hasNote: boolean;
+  noteModalOpen: boolean;
   readyToRing: boolean;
   chatOpen: boolean;
   operatorPhase: OperatorPhase;
-  operatorCaption: string | null;
+  printerStatus: PrinterStatus;
   onSelectZone: (zone: ZoneId) => void;
   onToggleMute: () => void;
   onOpenNoteModal: () => void;
   onToggleChat: () => void;
   onRingBell: () => void;
+  onPackAllTray: () => void;
   onOpenCheckout: () => void;
 }
+
+/** Animated 4-bar mini waveform (Audio ON) vs minimal muted resting bars (Audio OFF) */
+const AudioWaveformIcon: React.FC<{ muted: boolean }> = ({ muted }) => {
+  if (muted) {
+    return (
+      <div className="flex items-center gap-[2.5px] opacity-45" aria-hidden="true">
+        {[3, 3, 3, 3].map((h, i) => (
+          <span
+            key={i}
+            style={{ height: `${h}px` }}
+            className="w-[2px] rounded-full bg-[#F5F2EB]"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  const barConfigs = [
+    { heights: [4, 11, 5, 9, 4], duration: 1.15, delay: 0 },
+    { heights: [9, 4, 13, 6, 9], duration: 0.95, delay: 0.12 },
+    { heights: [5, 13, 6, 11, 5], duration: 1.05, delay: 0.24 },
+    { heights: [7, 4, 10, 4, 7], duration: 1.2, delay: 0.08 },
+  ];
+
+  return (
+    <div className="flex h-3.5 items-center gap-[2.5px]" aria-hidden="true">
+      {barConfigs.map((cfg, i) => (
+        <motion.span
+          key={i}
+          animate={{ height: cfg.heights }}
+          transition={{
+            duration: cfg.duration,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: cfg.delay,
+          }}
+          className="w-[2px] rounded-full bg-[#F5F2EB]"
+        />
+      ))}
+    </div>
+  );
+};
+
+/** Crisp animated mini progress ring for the Top Dynamic Status Island */
+const MiniProgressRing: React.FC<{ color: string }> = ({ color }) => (
+  <motion.svg
+    width="14"
+    height="14"
+    viewBox="0 0 14 14"
+    fill="none"
+    aria-hidden="true"
+    animate={{ rotate: 360 }}
+    transition={{ duration: 1.15, repeat: Infinity, ease: 'linear' }}
+    className="shrink-0"
+  >
+    <circle cx="7" cy="7" r="5" stroke="rgba(255,255,255,0.16)" strokeWidth="1.6" />
+    <path
+      d="M7 2 A5 5 0 0 1 12 7"
+      stroke={color}
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+  </motion.svg>
+);
 
 export const HUD: React.FC<HUDProps> = ({
   activeZone,
   muted,
   bagCount,
   bagTotal,
+  trayCount,
   hasNote,
+  noteModalOpen,
   readyToRing,
   chatOpen,
   operatorPhase,
-  operatorCaption,
+  printerStatus,
   onSelectZone,
   onToggleMute,
   onOpenNoteModal,
   onToggleChat,
   onRingBell,
+  onPackAllTray,
   onOpenCheckout,
 }) => {
+  // Dynamic Island Live Status Morph state
+  const liveStatus =
+    printerStatus === 'printing'
+      ? { label: 'Printing receipt…', accent: '#D45534' }
+      : operatorPhase === 'fetching'
+        ? { label: 'Fetching item…', accent: '#D4AE6A' }
+        : operatorPhase === 'presenting'
+          ? { label: 'Dispensing…', accent: '#D4AE6A' }
+          : null;
+
+  // Actionable Contextual Micro-Pill above the Liquid-Glass Dock (zero permanent clutter)
+  const contextualPrompt = !chatOpen
+    ? trayCount > 0
+      ? {
+          key: `tray-${trayCount}`,
+          text: `${trayCount} ${trayCount === 1 ? 'item' : 'items'} ready on tray`,
+          actionLabel: 'Pack Bag',
+          onAction: onPackAllTray,
+        }
+      : readyToRing && activeZone === 'counter'
+        ? {
+            key: 'note-ready',
+            text: 'Note ready on counter',
+            actionLabel: 'Ring Bell',
+            onAction: onRingBell,
+          }
+        : printerStatus === 'printed'
+          ? {
+              key: 'receipt-printed',
+              text: 'Receipt printed on counter',
+              actionLabel: 'View Receipt',
+              onAction: onOpenCheckout,
+            }
+          : null
+    : null;
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-5 sm:p-7">
+    <div className="pointer-events-none fixed inset-0 z-20">
       {/* ===== TOP-LEFT: BORDERLESS SWISS ARCHITECTURAL WORDMARK (left-7 top-6) ===== */}
-      <div className="pointer-events-none fixed left-7 top-6 z-20 flex h-9 items-center gap-2.5 select-none">
+      <div className="pointer-events-none fixed left-7 top-6 z-20 flex h-10 items-center gap-2.5 select-none">
         <svg
           width="11"
           height="11"
@@ -63,13 +169,17 @@ export const HUD: React.FC<HUDProps> = ({
         </h1>
       </div>
 
-      {/* ===== TOP BAR: Center Zone Pill · Right Sound Button ===== */}
-      <div className="relative flex items-center justify-end min-h-[36px]">
-        {/* Top-Center: Whisper-Thin Frosted Obsidian Zone Pill */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 hidden sm:flex justify-center">
+      {/* ===== TOP-CENTER: DOUBLE-BEZEL PRECISION INSTRUMENT & DYNAMIC STATUS ISLAND ===== */}
+      <div className="pointer-events-none fixed inset-x-0 top-6 z-20 hidden sm:flex justify-center">
+        <motion.div
+          layout
+          transition={{ layout: { type: 'spring', stiffness: 420, damping: 34 } }}
+          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#121110]/65 p-[4px] backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]"
+        >
+          {/* Inner Recessed Matte Hardware Track */}
           <nav
             aria-label="Pharmacy Zones"
-            className="pointer-events-auto flex items-center h-9 rounded-full bg-[#0F1110]/[0.78] p-1 backdrop-blur-2xl border border-white/[0.10] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)]"
+            className="flex items-center gap-0.5 rounded-full bg-[#0A0909]/85 p-[3px] shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)]"
           >
             {ZONES.map((zone) => {
               const active = activeZone === zone.id;
@@ -78,165 +188,228 @@ export const HUD: React.FC<HUDProps> = ({
                   key={zone.id}
                   type="button"
                   onClick={() => onSelectZone(zone.id)}
-                  className={`relative h-7 rounded-full px-3.5 text-[12px] font-medium tracking-[-0.01em] transition-colors focus:outline-none ${
-                    active ? 'text-[#111111]' : 'text-white/75 hover:text-white'
+                  className={`relative rounded-full px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] transition-colors focus:outline-none ${
+                    active ? 'text-[#F7F4EC]' : 'text-white/50 hover:text-white/85'
                   }`}
                 >
                   {active && (
                     <motion.span
-                      layoutId="hud-active-zone"
+                      layoutId="hud-convex-lens"
                       transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 rounded-full bg-white shadow-sm"
+                      className="absolute inset-0 rounded-full border border-white/[0.16] bg-gradient-to-b from-[#3B3632] via-[#262320] to-[#1A1816] shadow-[0_3px_10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1px_2px_rgba(0,0,0,0.5)]"
+                    />
+                  )}
+                  <span className="relative z-10 block leading-none pb-[2px]">
+                    {zone.shortLabel}
+                  </span>
+                  {active && (
+                    <motion.span
+                      layoutId="hud-brass-dot"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      aria-hidden="true"
+                      className="absolute bottom-[3px] left-1/2 z-10 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AE6A] shadow-[0_0_6px_rgba(212,174,106,0.7)]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Dynamic Island Live Status Segment (smoothly expands inside same bezel) */}
+          <AnimatePresence mode="popLayout">
+            {liveStatus && (
+              <motion.div
+                key={liveStatus.label}
+                layout
+                initial={{ opacity: 0, width: 0, scale: 0.9 }}
+                animate={{ opacity: 1, width: 'auto', scale: 1 }}
+                exit={{ opacity: 0, width: 0, scale: 0.9 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap rounded-full bg-[#0A0909]/85 py-[7px] pl-2.5 pr-3.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)]">
+                  <MiniProgressRing color={liveStatus.accent} />
+                  <span className="text-[11.5px] font-medium leading-none tracking-[-0.01em] text-[#F5F2EB] tabular-nums">
+                    {liveStatus.label}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+
+      {/* Mobile Zone Switcher Fallback (matching double-bezel language) */}
+      <div className="pointer-events-none fixed inset-x-0 top-[68px] z-20 flex sm:hidden justify-center px-4">
+        <nav
+          aria-label="Pharmacy Zones Mobile"
+          className="pointer-events-auto flex items-center rounded-full border border-white/[0.14] bg-[#121110]/65 p-[3.5px] backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]"
+        >
+          <div className="flex items-center gap-0.5 rounded-full bg-[#0A0909]/85 p-[2.5px] shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)]">
+            {ZONES.map((zone) => {
+              const active = activeZone === zone.id;
+              return (
+                <button
+                  key={zone.id}
+                  type="button"
+                  onClick={() => onSelectZone(zone.id)}
+                  className={`relative rounded-full px-3 py-1.5 text-[11.5px] font-medium transition-colors focus:outline-none ${
+                    active ? 'text-[#F7F4EC]' : 'text-white/50'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="hud-convex-lens-mobile"
+                      className="absolute inset-0 rounded-full border border-white/[0.16] bg-gradient-to-b from-[#3B3632] via-[#262320] to-[#1A1816]"
                     />
                   )}
                   <span className="relative z-10">{zone.shortLabel}</span>
                 </button>
               );
             })}
-          </nav>
-        </div>
+          </div>
+        </nav>
+      </div>
 
-        {/* Top-Right: Minimal 36x36 Circular Frosted Sound Toggle */}
+      {/* ===== TOP-RIGHT: DOUBLE-BEZEL RECESSED AUDIO HARDWARE KEY ===== */}
+      <div className="pointer-events-auto fixed right-7 top-6 z-20">
         <button
           type="button"
           onClick={onToggleMute}
           aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#0F1110]/[0.78] text-white/85 backdrop-blur-2xl border border-white/[0.10] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)] transition hover:bg-[#0F1110]/90 hover:text-white active:scale-95 focus:outline-none"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-[#121110]/65 p-[3.5px] backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] transition active:scale-[0.94] focus:outline-none"
         >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          <span className="flex h-full w-full items-center justify-center rounded-full border border-white/[0.12] bg-gradient-to-b from-[#2E2A27] via-[#1C1A18] to-[#131211] shadow-[inset_0_1px_0_rgba(255,255,255,0.26),inset_0_-1px_2px_rgba(0,0,0,0.65)] transition hover:from-[#38332F] hover:to-[#181614]">
+            <AudioWaveformIcon muted={muted} />
+          </span>
         </button>
       </div>
 
-      {/* Mobile Zone Switcher Fallback */}
-      <nav
-        aria-label="Pharmacy Zones Mobile"
-        className="pointer-events-auto mx-auto mt-3 flex sm:hidden items-center h-9 rounded-full bg-[#0F1110]/[0.78] p-1 backdrop-blur-2xl border border-white/[0.10] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)]"
-      >
-        {ZONES.map((zone) => {
-          const active = activeZone === zone.id;
-          return (
-            <button
-              key={zone.id}
-              type="button"
-              onClick={() => onSelectZone(zone.id)}
-              className={`relative h-7 rounded-full px-3 text-[11.5px] font-medium transition-colors focus:outline-none ${
-                active ? 'text-[#111111]' : 'text-white/75'
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="hud-active-zone-mobile"
-                  className="absolute inset-0 rounded-full bg-white"
-                />
-              )}
-              <span className="relative z-10">{zone.shortLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* ===== EPHEMERAL PHARMACIST WHISPER TOAST (Hidden when Pharmacist Chat panel is open) ===== */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4">
+      {/* ===== BOTTOM-CENTER: CONTEXTUAL MICRO-PILL + UNIFIED LIQUID-GLASS TACTILE COMMAND DOCK ===== */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-20 flex flex-col items-center px-4">
+        {/* Sleek Actionable Contextual Micro-Pill floating 10px above dock (only when actionable) */}
         <AnimatePresence mode="wait">
-          {!chatOpen && operatorCaption && (
+          {contextualPrompt && (
             <motion.div
-              key={operatorCaption}
-              initial={{ opacity: 0, y: 8, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: 4, filter: 'blur(6px)' }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-[90vw]"
+              key={contextualPrompt.key}
+              initial={{ opacity: 0, y: 6, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-auto mb-[10px]"
             >
-              <div className="flex items-center gap-2.5 rounded-full bg-[#0F1110]/[0.80] px-4 py-2 text-[12px] leading-none text-white/95 backdrop-blur-2xl border border-white/[0.10] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)]">
-                <span className="shrink-0 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-[#DFC088]">
-                  PHARMACIST · RPh
-                </span>
-                <span className="h-3 w-px shrink-0 bg-white/15" />
-                <span className="truncate max-w-[360px] sm:max-w-[460px] tracking-[-0.01em]">
-                  {operatorCaption}
-                </span>
-                {operatorPhase === 'fetching' && (
-                  <span className="ml-0.5 flex shrink-0 items-center gap-0.5" aria-hidden="true">
-                    <span className="h-1 w-1 rounded-full bg-white/70 animate-pulse" />
-                    <span className="h-1 w-1 rounded-full bg-white/70 animate-pulse [animation-delay:150ms]" />
-                    <span className="h-1 w-1 rounded-full bg-white/70 animate-pulse [animation-delay:300ms]" />
-                  </span>
-                )}
+              <div className="flex items-center gap-2.5 rounded-full border border-white/[0.14] bg-[#121110]/78 py-1.5 pl-3.5 pr-1.5 text-[11.5px] font-medium text-[#F5F2EB]/90 backdrop-blur-2xl shadow-[0_12px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D4AE6A]" aria-hidden="true" />
+                <span className="tracking-[-0.01em] tabular-nums">{contextualPrompt.text}</span>
+                <button
+                  type="button"
+                  onClick={contextualPrompt.onAction}
+                  className="rounded-full bg-[#F5F2EB] px-2.5 py-0.5 text-[11px] font-semibold tracking-[-0.01em] text-[#141413] transition hover:bg-white active:scale-95 focus:outline-none"
+                >
+                  {contextualPrompt.actionLabel}
+                </button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
 
-      {/* ===== BOTTOM-CENTER FLOATING DOCK ===== */}
-      <div className="mt-auto flex items-center justify-center">
-        <div className="pointer-events-auto flex items-center gap-2.5">
-          {/* Ask Pharmacist Frosted Dark-Glass Pill */}
+        {/* Unified Liquid-Glass Outer Hardware Capsule */}
+        <motion.div
+          layout
+          transition={{ layout: { type: 'spring', stiffness: 420, damping: 34 } }}
+          className="pointer-events-auto flex items-center gap-[6px] rounded-[22px] border border-white/[0.18] bg-[#1F1B18]/40 p-[6px] backdrop-blur-2xl shadow-[0_24px_60px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1px_1px_rgba(0,0,0,0.45)]"
+        >
+          {/* Key 1: Ask Pharmacist — Tactile Recessed Obsidian Keycap */}
           <button
             type="button"
             onClick={onToggleChat}
-            className={`flex h-11 items-center gap-2 rounded-full px-5 text-[13px] font-medium tracking-[-0.01em] backdrop-blur-2xl border shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)] transition active:scale-[0.98] focus:outline-none ${
+            className={`flex h-11 items-center gap-2.5 rounded-[16px] bg-gradient-to-b px-4 text-[12.5px] font-medium tracking-[-0.01em] transition-all active:scale-[0.97] focus:outline-none ${
               chatOpen
-                ? 'bg-[#1D2420]/[0.92] text-[#F5EAD3] border-[#DFC088]/45'
-                : 'bg-[#0F1110]/[0.78] text-white border-white/[0.10] hover:bg-[#0F1110]/90'
+                ? 'from-[#221F1C] to-[#121110] text-[#F7F1E2] border border-[#D4AE6A]/45 shadow-[0_2px_8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(212,174,106,0.38),inset_0_0_14px_rgba(212,174,106,0.12)]'
+                : 'from-[#292623] to-[#151412] hover:from-[#322E2A] hover:to-[#1A1816] text-[#F2EFE8] border border-white/[0.09] shadow-[0_4px_12px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18),inset_0_-1px_2px_rgba(0,0,0,0.6)]'
             }`}
           >
-            <MessageCircle className={`h-[14px] w-[14px] ${chatOpen ? 'text-[#DFC088]' : 'text-white/80'}`} />
+            <MessageCircle
+              className={`h-[14px] w-[14px] ${chatOpen ? 'text-[#D4AE6A]' : 'text-[#F2EFE8]/75'}`}
+            />
             <span>Ask Pharmacist</span>
           </button>
 
-          {/* Counter Mode Action Pill: Write Note / Ring Bell */}
+          {/* Subtle Recessed Hardware Tick + Key 2 (Write Note / Ring Bell) in Counter View */}
           <AnimatePresence mode="popLayout">
             {activeZone === 'counter' && (
-              <motion.button
-                key={readyToRing ? 'ring-bell' : 'write-note'}
+              <motion.div
+                key="counter-key-group"
                 layout
                 initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.92 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                type="button"
-                onClick={readyToRing ? onRingBell : onOpenNoteModal}
-                className="flex h-11 items-center gap-2 rounded-full bg-[#0F1110]/[0.78] px-5 text-[13px] font-medium tracking-[-0.01em] text-white backdrop-blur-2xl border border-white/[0.10] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)] transition hover:bg-[#0F1110]/90 active:scale-[0.98] focus:outline-none"
+                className="flex items-center gap-[6px]"
               >
-                {readyToRing ? (
-                  <>
-                    <Bell className="h-[14px] w-[14px] text-[#DFC088]" />
-                    <span>Ring Bell</span>
-                  </>
-                ) : (
-                  <>
-                    <PenLine className="h-[14px] w-[14px] text-white/80" />
-                    <span>{hasNote ? 'Edit Note' : 'Write Note'}</span>
-                  </>
-                )}
-              </motion.button>
+                <span
+                  aria-hidden="true"
+                  className="select-none px-0.5 text-[10px] font-medium text-white/25"
+                >
+                  +
+                </span>
+
+                <button
+                  type="button"
+                  onClick={readyToRing ? onRingBell : onOpenNoteModal}
+                  className={`flex h-11 items-center gap-2.5 rounded-[16px] bg-gradient-to-b px-4 text-[12.5px] font-medium tracking-[-0.01em] transition-all active:scale-[0.97] focus:outline-none ${
+                    noteModalOpen || readyToRing
+                      ? 'from-[#221F1C] to-[#121110] text-[#F7F1E2] border border-[#D4AE6A]/45 shadow-[0_2px_8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(212,174,106,0.38),inset_0_0_14px_rgba(212,174,106,0.12)]'
+                      : 'from-[#292623] to-[#151412] hover:from-[#322E2A] hover:to-[#1A1816] text-[#F2EFE8] border border-white/[0.09] shadow-[0_4px_12px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18),inset_0_-1px_2px_rgba(0,0,0,0.6)]'
+                  }`}
+                >
+                  {readyToRing ? (
+                    <>
+                      <Bell className="h-[14px] w-[14px] text-[#D4AE6A]" />
+                      <span>Ring Bell</span>
+                    </>
+                  ) : (
+                    <>
+                      <PenLine
+                        className={`h-[14px] w-[14px] ${
+                          noteModalOpen ? 'text-[#D4AE6A]' : 'text-[#F2EFE8]/75'
+                        }`}
+                      />
+                      <span>{hasNote ? 'Edit Note' : 'Write Note'}</span>
+                    </>
+                  )}
+                </button>
+              </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Primary CTA: Solid Pure-White Rounded-Full Checkout Pill */}
+          {/* Key 3: Checkout — Signature High-Contrast Limestone (Empty) -> Apothecary Vermilion-Terracotta (Filled) Keycap */}
           <button
             type="button"
             onClick={onOpenCheckout}
-            className="flex h-11 items-center gap-3 rounded-full bg-white px-6 text-[13px] font-medium tracking-[-0.01em] text-[#0E0F0E] border border-black/[0.06] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.38)] transition hover:bg-[#F2F2F0] active:scale-[0.98] focus:outline-none"
+            className={`flex h-11 items-center gap-2.5 rounded-[16px] bg-gradient-to-b pl-4 pr-3 text-[12.5px] font-semibold tracking-[-0.01em] transition-all duration-300 active:scale-[0.97] focus:outline-none ${
+              bagCount > 0
+                ? 'from-[#DF5B36] to-[#B53D1E] hover:from-[#EA653F] hover:to-[#C44423] text-[#FAF7F2] border border-[#FFAD94]/35 shadow-[0_8px_24px_rgba(213,80,42,0.42),inset_0_1.5px_0_rgba(255,215,195,0.5),inset_0_-2px_4px_rgba(90,20,8,0.45)]'
+                : 'from-[#F5F2EB] to-[#DCD5C8] hover:from-[#FAF8F3] hover:to-[#E4DDD0] text-[#151412] border border-white/70 shadow-[0_4px_14px_rgba(0,0,0,0.35),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(0,0,0,0.12)]'
+            }`}
           >
             <span>Checkout</span>
-            <span className="h-3.5 w-px bg-black/15" />
-            <span className="font-mono text-[12px] font-medium tabular-nums text-[#0E0F0E]">
-              ${bagTotal.toFixed(2)}
-            </span>
-            {bagCount > 0 && (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#111312] px-1.5 font-mono text-[10px] font-medium tabular-nums text-white">
-                {bagCount}
+            {bagCount > 0 ? (
+              <span className="rounded-[8px] bg-black/25 px-2 py-0.5 text-[11.5px] font-medium tabular-nums text-[#FAF7F2] shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
+                ${bagTotal.toFixed(2)} · {bagCount}
+              </span>
+            ) : (
+              <span className="rounded-[8px] bg-black/[0.07] px-2 py-0.5 text-[11.5px] font-medium tabular-nums text-[#151412]/80">
+                ${bagTotal.toFixed(2)}
               </span>
             )}
           </button>
-        </div>
+        </motion.div>
       </div>
 
       {/* Whisper-quiet non-intrusive CC BY 4.0 attribution credit */}
-      <div className="pointer-events-none fixed bottom-3.5 right-6 z-20 hidden sm:block select-none">
-        <span className="text-[9px] font-normal tracking-[0.04em] text-[#F5F3EE]/40 [text-shadow:0_1px_4px_rgba(0,0,0,0.45)]">
+      <div className="pointer-events-auto fixed bottom-3.5 right-6 z-20 hidden sm:block select-none">
+        <span className="text-[9px] font-normal tracking-[0.04em] text-[#F5F3EE] opacity-40 transition-opacity hover:opacity-80 [text-shadow:0_1px_4px_rgba(0,0,0,0.45)]">
           Pharmacist 3D: restore50 · CC BY 4.0
         </span>
       </div>
