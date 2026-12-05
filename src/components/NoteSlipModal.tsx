@@ -51,120 +51,173 @@ export const NoteSlipModal: React.FC<NoteSlipModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.22 }}
           className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 backdrop-blur-md p-4"
+          style={{ perspective: 1200 }}
           onClick={onClose}
         >
+          {/* Physical Smoked-Walnut / Charcoal Architectural Clipboard lifting off counter */}
           <motion.form
             onSubmit={handleSubmit}
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 68, rotateX: 22, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 46, rotateX: 15, scale: 0.96 }}
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: '50% 85%' }}
             onClick={(e) => e.stopPropagation()}
-            className="w-[420px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[20px] bg-[#F7F4ED] text-[#141413] border border-black/[0.08] shadow-[0_32px_80px_rgba(0,0,0,0.45)]"
+            className="relative w-[436px] max-w-[calc(100vw-2rem)] rounded-[18px] border border-white/10 bg-[#221D1A] p-3.5 pt-7 shadow-[0_36px_90px_rgba(0,0,0,0.55)]"
           >
-            {/* ===== CRISP TOP PRESCRIPTION HEADER ===== */}
-            <div className="flex items-center justify-between border-b border-[#141413]/15 px-6 py-4">
-              <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#141413]/75">
-                <span className="font-semibold text-[#141413]">DISPENSARY 01 // RX NOTE</span>
-                <span className="text-[#141413]/25">·</span>
-                <span className="tabular-nums text-[#141413]/55">{timestamp}</span>
-                <span className="text-[#141413]/25">·</span>
-                <span className="tabular-nums text-[#141413]/55">NO. 0042</span>
-              </div>
+            {/* Subtle smoked-walnut directional grain & bevel sheen on clipboard frame */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-[18px] opacity-40"
+              style={{
+                backgroundImage:
+                  'linear-gradient(155deg, rgba(255,244,228,0.08) 0%, transparent 38%, rgba(0,0,0,0.28) 100%), repeating-linear-gradient(90deg, rgba(255,235,210,0.02) 0px, rgba(255,235,210,0.02) 2px, transparent 2px, transparent 9px)',
+              }}
+            />
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close consultation slip"
-                className="flex h-7 w-7 items-center justify-center rounded-full text-[#141413]/50 transition hover:bg-[#141413]/[0.07] hover:text-[#141413] focus:outline-none"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+            {/* ===== REALISTIC BRUSHED ANTIQUE-BRASS SPRING CLIP ===== */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-0 z-20 flex -translate-x-1/2 -translate-y-[10px] flex-col items-center"
+            >
+              {/* Top hanging arch / wire loop */}
+              <div className="h-3.5 w-11 rounded-t-full border-[2.5px] border-b-0 border-[#CBB078] bg-gradient-to-b from-[#3A3028]/70 to-transparent shadow-sm" />
+              {/* Brushed brass clip housing plate */}
+              <div className="relative -mt-[2px] flex h-7 w-[124px] items-center justify-between rounded-[6px] border border-[#EAD49E]/40 bg-gradient-to-b from-[#DFC58C] via-[#BA9A5E] to-[#8C6F3D] px-3 shadow-[0_10px_20px_-4px_rgba(0,0,0,0.5)]">
+                <span className="h-2 w-2 rounded-full border border-black/25 bg-gradient-to-br from-[#F3E2B8] to-[#866939]" />
+                <span className="h-[2px] w-11 rounded-full bg-[#4A3A1E]/45" />
+                <span className="h-2 w-2 rounded-full border border-black/25 bg-gradient-to-br from-[#F3E2B8] to-[#866939]" />
+              </div>
+              {/* Lower clamping lip pressing firmly onto cotton paper */}
+              <div className="h-[7px] w-[108px] rounded-b-[4px] border-x border-b border-black/20 bg-gradient-to-b from-[#B39359] to-[#7F6436] shadow-[0_7px_14px_rgba(0,0,0,0.38)]" />
             </div>
 
-            {/* ===== BODY ===== */}
-            <div className="px-6 pt-5 pb-6">
-              <div className="flex items-baseline justify-between">
-                <label
-                  htmlFor="rx-note-input"
-                  className="text-[19px] font-semibold tracking-[-0.025em] text-[#141413]"
-                >
-                  Consultation Slip
-                </label>
-                {text.trim().length > 0 && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#1E4335] tabular-nums">
-                    {previewMatches.length} {previewMatches.length === 1 ? 'MATCH' : 'MATCHES'}
-                  </span>
-                )}
-              </div>
-
-              {/* Generous Ruled-Feel Paper Writing Area */}
+            {/* ===== ELEVATED WARM-CREAM COTTON PAPER NOTE SHEET ===== */}
+            <div className="relative z-10 overflow-hidden rounded-[6px] bg-[#F7F4EC] text-[#171614] shadow-[0_10px_26px_rgba(0,0,0,0.34)]">
+              {/* Soft downward cast shadow from brass spring clip onto top paper edge */}
               <div
-                className="mt-4 rounded-[12px] border border-[#141413]/12 bg-[#FAF8F2] px-4 py-1"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-black/[0.08] via-black/[0.02] to-transparent"
+              />
+              {/* Fine cotton paper grain overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.045]"
                 style={{
                   backgroundImage:
-                    'repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(20,20,19,0.09) 31px, rgba(20,20,19,0.09) 32px)',
-                  backgroundPosition: '0 4px',
+                    'radial-gradient(rgba(23,22,20,0.45) 0.5px, transparent 0.5px)',
+                  backgroundSize: '4px 4px',
                 }}
-              >
-                <textarea
-                  id="rx-note-input"
-                  rows={4}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder="Describe symptoms or list medications..."
-                  autoFocus
-                  className="w-full resize-none bg-transparent py-1 text-[15px] leading-[32px] tracking-[-0.01em] text-[#141413] placeholder:text-[#141413]/35 focus:outline-none"
-                />
-              </div>
+              />
 
-              {/* Quick-Select Monochrome Hairline Symptom Chips */}
-              <div className="mt-5">
-                <div className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#141413]/45">
-                  COMMON INDICATIONS
+              {/* Printed Pharmacy Prescription Header */}
+              <div className="relative flex items-center justify-between border-b border-[#171614]/12 px-5 pt-7 pb-3">
+                <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-[#7A766E]">
+                  <span className="font-semibold text-[#171614]">
+                    DISPENSARY 01 — CONSULTATION NOTE
+                  </span>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_SYMPTOM_CHIPS.map((chip) => {
-                    const selected = text.toLowerCase().includes(chip.toLowerCase());
-                    return (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => appendChip(chip)}
-                        className={`rounded-full border px-3 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition focus:outline-none ${
-                          selected
-                            ? 'border-[#141413] bg-[#141413] text-[#F7F4ED]'
-                            : 'border-[#141413]/15 bg-transparent text-[#141413]/80 hover:border-[#141413] hover:bg-[#141413] hover:text-[#F7F4ED]'
-                        }`}
-                      >
-                        {chip}
-                      </button>
-                    );
-                  })}
+
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#7A766E] tabular-nums">
+                    {timestamp}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close consultation clipboard"
+                    className="-mr-1 p-1 text-[#7A766E] transition-colors hover:text-[#171614] focus:outline-none"
+                  >
+                    <X className="h-3.5 w-3.5 stroke-[1.75]" />
+                  </button>
                 </div>
               </div>
 
-              {/* Bottom Action Bar */}
-              <div className="mt-7 flex items-center justify-between border-t border-[#141413]/12 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setText('')}
-                  disabled={!text.trim()}
-                  className="px-2 py-2 text-[12.5px] font-medium text-[#141413]/55 transition hover:text-[#141413] disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none"
-                >
-                  Clear
-                </button>
+              {/* Ruled Cotton Paper Body */}
+              <div className="relative px-5 pt-4 pb-5">
+                <div className="flex items-baseline justify-between">
+                  <label
+                    htmlFor="rx-note-input"
+                    className="text-[18px] font-semibold tracking-[-0.025em] text-[#171614]"
+                  >
+                    Symptoms &amp; Request
+                  </label>
+                  {text.trim().length > 0 && (
+                    <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#1E4335] tabular-nums">
+                      {previewMatches.length}{' '}
+                      {previewMatches.length === 1 ? 'MATCH READY' : 'MATCHES READY'}
+                    </span>
+                  )}
+                </div>
 
-                <button
-                  type="submit"
-                  disabled={!text.trim()}
-                  className="flex h-11 items-center gap-2 rounded-full bg-[#141413] px-6 text-[13px] font-medium tracking-[-0.01em] text-[#F7F4ED] transition hover:bg-[#262624] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-30 focus:outline-none"
+                {/* Genuine Horizontal Ruled Cotton Writing Area */}
+                <div
+                  className="mt-3.5 border-y border-[#171614]/10 py-1"
+                  style={{
+                    backgroundImage:
+                      'repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(23,22,20,0.10) 31px, rgba(23,22,20,0.10) 32px)',
+                    backgroundPosition: '0 4px',
+                  }}
                 >
-                  <span>Place on Counter</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                  <textarea
+                    id="rx-note-input"
+                    rows={4}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Write symptoms, discomfort, or formulations needed..."
+                    autoFocus
+                    className="w-full resize-none bg-transparent py-1 text-[15px] font-normal leading-[32px] tracking-[-0.01em] text-[#171614] placeholder:text-[#171614]/35 focus:outline-none"
+                  />
+                </div>
+
+                {/* Refined Hairline Quick-Indication Chips */}
+                <div className="mt-4">
+                  <div className="mb-2 text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#7A766E]">
+                    Quick Indications
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_SYMPTOM_CHIPS.map((chip) => {
+                      const selected = text.toLowerCase().includes(chip.toLowerCase());
+                      return (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => appendChip(chip)}
+                          className={`rounded-[7px] border px-2.5 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition-colors focus:outline-none ${
+                            selected
+                              ? 'border-[#141413] bg-[#141413] text-[#F7F4EC]'
+                              : 'border-[#171614]/14 bg-transparent text-[#2C2B28] hover:border-[#141413] hover:bg-[#141413]/[0.05]'
+                          }`}
+                        >
+                          {chip}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Bottom Action Bar tucked cleanly at bottom of cotton sheet */}
+                <div className="mt-6 flex items-center justify-between border-t border-[#171614]/10 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setText('')}
+                    disabled={!text.trim()}
+                    className="px-2 py-2 text-[12.5px] font-medium text-[#7A766E] transition-colors hover:text-[#171614] disabled:cursor-not-allowed disabled:opacity-30 focus:outline-none"
+                  >
+                    Clear
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={!text.trim()}
+                    className="flex h-10 items-center gap-2 rounded-[10px] bg-[#141413] px-5 text-[13px] font-medium tracking-[-0.01em] text-[#F7F4EC] transition-colors hover:bg-[#292826] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-30 focus:outline-none"
+                  >
+                    <span>Slide to Counter</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </motion.form>

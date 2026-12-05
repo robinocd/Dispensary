@@ -10,7 +10,9 @@ import {
   getPosScreenTexture,
   getStoneRoughnessTexture,
   getTerrazzoTexture,
+  getThermalPaperStripTexture,
 } from '../textures/canvasTextures';
+import { PrinterStatus } from '../types';
 import { CounterStoneVessel } from './Botanicals';
 import { COUNTER, PROPS } from './layout';
 
@@ -20,11 +22,59 @@ interface CounterAndPropsProps {
   bellRingSignal: number;
   bagBounceSignal: number;
   bagItemCount: number;
+  printerStatus: PrinterStatus;
   showLabels: boolean;
   onOpenNoteModal: () => void;
   onRingBell: () => void;
   onOpenCheckout: () => void;
   isDragClick: () => boolean;
+}
+
+/**
+ * Generates a thin, gracefully forward-curled thermal receipt paper mesh
+ * anchored at y=0 (inside the printer slot) and extending upward to y=1.
+ */
+function createCurledReceiptStripGeometry(): THREE.BufferGeometry {
+  const segX = 4;
+  const segY = 20;
+  const width = 0.082;
+  const height = 0.22;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let iy = 0; iy <= segY; iy++) {
+    const v = iy / segY; // 0 (bottom inside slot) -> 1 (top curled tip)
+    // Gentle forward curl toward the customer as the thermal strip rises
+    const curlAngle = Math.pow(v, 1.85) * 0.72;
+    const y = v * height * Math.cos(curlAngle * 0.45);
+    const z = Math.pow(v, 2.2) * 0.052;
+
+    for (let ix = 0; ix <= segX; ix++) {
+      const u = ix / segX;
+      const x = (u - 0.5) * width;
+      positions.push(x, y, z);
+      // Map UV so header prints at top (v=1) and barcode follows downward
+      uvs.push(u, v);
+    }
+  }
+
+  for (let iy = 0; iy < segY; iy++) {
+    for (let ix = 0; ix < segX; ix++) {
+      const a = iy * (segX + 1) + ix;
+      const b = a + 1;
+      const c = a + (segX + 1);
+      const d = c + 1;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
 }
 
 export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
@@ -33,6 +83,7 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
   bellRingSignal,
   bagBounceSignal,
   bagItemCount,
+  printerStatus,
   showLabels,
   onOpenNoteModal,
   onRingBell,
@@ -47,6 +98,8 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
   const bagTex = useMemo(() => getPaperBagTexture(), []);
   const noteBlankTex = useMemo(() => getNotePadTexture(false), []);
   const noteWrittenTex = useMemo(() => getNotePadTexture(true), []);
+  const thermalStripTex = useMemo(() => getThermalPaperStripTexture(), []);
+  const thermalStripGeo = useMemo(() => createCurledReceiptStripGeometry(), []);
 
   const [hoveredProp, setHoveredProp] = useState<'notepad' | 'bell' | 'bag' | null>(null);
 
@@ -54,6 +107,12 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
   const bellPlungerRef = useRef<THREE.Mesh>(null);
   const bellDomeRef = useRef<THREE.Mesh>(null);
   const bagGroupRef = useRef<THREE.Group>(null);
+  const receiptPaperRef = useRef<THREE.Mesh>(null);
+  const printerLedMatRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  const printProgressRef = useRef(0);
+  const tearAnimRef = useRef(0);
+  const prevPrinterStatusRef = useRef<PrinterStatus>(printerStatus);
 
   const lastBellSignalRef = useRef(bellRingSignal);
   const bellAnimRef = useRef(0);
@@ -163,6 +222,63 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         10,
         dt
       );
+    }
+
+    // Live 3D thermal receipt printing & tear-off animation
+    if (printerStatus !== prevPrinterStatusRef.current) {
+      if (printerStatus === 'printing') {
+        printProgressRef.current = 0;
+        tearAnimRef.current = 0;
+      } else if (printerStatus === 'idle' && prevPrinterStatusRef.current !== 'idle') {
+        tearAnimRef.current = 1.0;
+      }
+      prevPrinterStatusRef.current = printerStatus;
+    }
+
+    if (receiptPaperRef.current) {
+      if (printerStatus === 'printing') {
+        printProgressRef.current = Math.min(1, printProgressRef.current + dt / 1.52);
+        const p = printProgressRef.current;
+        // Subtle mechanical stepped thermal-feed ripple
+        const stepped = Math.min(1, p + Math.sin(p * Math.PI * 16) * 0.012 * (1 - p * 0.5));
+        receiptPaperRef.current.visible = true;
+        receiptPaperRef.current.scale.set(1, Math.max(0.05, stepped), 1);
+        receiptPaperRef.current.position.set(0, 0.114, -0.016);
+        receiptPaperRef.current.rotation.set(0.04, 0, 0);
+      } else if (printerStatus === 'printed') {
+        printProgressRef.current = THREE.MathUtils.damp(printProgressRef.current, 1, 10, dt);
+        receiptPaperRef.current.visible = true;
+        receiptPaperRef.current.scale.set(1, printProgressRef.current, 1);
+        receiptPaperRef.current.position.set(0, 0.114, -0.016);
+        // Very subtle air flutter on the freshly printed receipt tip
+        receiptPaperRef.current.rotation.set(0.04 + Math.sin(t * 2.1) * 0.012, 0, 0);
+      } else if (tearAnimRef.current > 0) {
+        tearAnimRef.current = Math.max(0, tearAnimRef.current - dt * 3.8);
+        const k = 1 - tearAnimRef.current;
+        receiptPaperRef.current.visible = tearAnimRef.current > 0.04;
+        receiptPaperRef.current.position.set(k * 0.03, 0.114 + k * 0.085, -0.016 + k * 0.04);
+        receiptPaperRef.current.rotation.set(0.04 + k * 0.55, 0, -k * 0.25);
+        receiptPaperRef.current.scale.set(1, Math.max(0.02, 1 - k * 0.75), 1);
+      } else {
+        // Tiny resting white paper stub peeking cleanly inside the slot
+        receiptPaperRef.current.visible = true;
+        receiptPaperRef.current.scale.set(1, 0.09, 1);
+        receiptPaperRef.current.position.set(0, 0.114, -0.016);
+        receiptPaperRef.current.rotation.set(0.02, 0, 0);
+      }
+    }
+
+    if (printerLedMatRef.current) {
+      if (printerStatus === 'printing') {
+        const pulse = 1.1 + Math.sin(t * 22) * 0.85;
+        printerLedMatRef.current.color.set('#F5B041');
+        printerLedMatRef.current.emissive.set('#F59E0B');
+        printerLedMatRef.current.emissiveIntensity = pulse;
+      } else {
+        printerLedMatRef.current.color.set('#58D68D');
+        printerLedMatRef.current.emissive.set('#4ADE80');
+        printerLedMatRef.current.emissiveIntensity = 1.25;
+      }
     }
   });
 
@@ -633,38 +749,89 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
         )}
       </group>
 
-      {/* ===== 5. SLEEK DARK THERMAL RECEIPT PRINTER ===== */}
-      <group position={PROPS.receiptPrinter} rotation={[0, -0.18, 0]}>
+      {/* ===== 5. SLEEK ARCHITECTURAL THERMAL RECEIPT PRINTER WITH LIVE EXTRUDING PAPER ===== */}
+      <group position={PROPS.receiptPrinter} rotation={[0, -0.2, 0]}>
+        {/* Recessed matte base shadow foot */}
         <RoundedBox
-          args={[0.145, 0.13, 0.155]}
-          radius={0.01}
-          smoothness={4}
-          position={[0, 0.065, 0]}
+          args={[0.132, 0.01, 0.146]}
+          radius={0.004}
+          smoothness={3}
+          position={[0, 0.005, 0]}
+          receiveShadow
+        >
+          <meshStandardMaterial color="#121314" roughness={0.82} metalness={0.15} />
+        </RoundedBox>
+
+        {/* Rounded matte charcoal-graphite printer housing */}
+        <RoundedBox
+          args={[0.15, 0.106, 0.162]}
+          radius={0.018}
+          smoothness={5}
+          position={[0, 0.06, 0]}
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#1A1C1B" roughness={0.44} metalness={0.32} />
+          <meshStandardMaterial color="#1E1F21" roughness={0.42} metalness={0.28} />
         </RoundedBox>
-        <mesh position={[0, 0.131, -0.02]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[0.095, 0.014]} />
-          <meshStandardMaterial color="#090a0a" roughness={0.9} />
+
+        {/* Flush satin brushed-aluminum architectural top bezel */}
+        <RoundedBox
+          args={[0.132, 0.008, 0.142]}
+          radius={0.004}
+          smoothness={3}
+          position={[0, 0.112, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#C8C7C2" roughness={0.27} metalness={0.86} />
+        </RoundedBox>
+
+        {/* Recessed horizontal top paper exit slot */}
+        <mesh position={[0, 0.1162, -0.016]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.096, 0.014]} />
+          <meshStandardMaterial color="#0A0B0C" roughness={0.92} />
         </mesh>
-        <mesh position={[0, 0.15, -0.018]} rotation={[0.25, 0, 0]} castShadow>
-          <boxGeometry args={[0.082, 0.044, 0.002]} />
-          <meshStandardMaterial color="#F4EFE4" roughness={0.88} />
+        {/* Fine metallic tear-bar trim along front lip of slot */}
+        <mesh position={[0, 0.117, -0.0085]}>
+          <boxGeometry args={[0.098, 0.0022, 0.0025]} />
+          <meshStandardMaterial color="#8A8B8E" roughness={0.32} metalness={0.88} />
         </mesh>
-        <mesh position={[0.048, 0.096, 0.0785]}>
-          <sphereGeometry args={[0.0042, 12, 12]} />
+
+        {/* Live extruding curved white thermal receipt paper strip */}
+        <mesh
+          ref={receiptPaperRef}
+          geometry={thermalStripGeo}
+          position={[0, 0.114, -0.016]}
+          castShadow
+          receiveShadow
+        >
           <meshStandardMaterial
-            color="#58D68D"
-            emissive="#4ADE80"
-            emissiveIntensity={1.5}
-            toneMapped={false}
+            map={thermalStripTex}
+            color="#FAF8F2"
+            roughness={0.86}
+            metalness={0.0}
+            side={THREE.DoubleSide}
           />
         </mesh>
-        <mesh position={[-0.042, 0.096, 0.078]}>
-          <boxGeometry args={[0.024, 0.006, 0.003]} />
-          <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
+
+        {/* Subtle front chamfered feed button & soft status LED */}
+        <RoundedBox
+          args={[0.026, 0.007, 0.004]}
+          radius={0.002}
+          smoothness={2}
+          position={[-0.044, 0.088, 0.081]}
+        >
+          <meshStandardMaterial color="#A8A9AB" roughness={0.3} metalness={0.82} />
+        </RoundedBox>
+        <mesh position={[0.048, 0.088, 0.081]}>
+          <sphereGeometry args={[0.0036, 12, 12]} />
+          <meshStandardMaterial
+            ref={printerLedMatRef}
+            color="#58D68D"
+            emissive="#4ADE80"
+            emissiveIntensity={1.25}
+            toneMapped={false}
+          />
         </mesh>
       </group>
 

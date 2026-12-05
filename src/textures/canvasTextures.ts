@@ -857,3 +857,71 @@ export function getPillBottleLabelTexture(variant: number): THREE.CanvasTexture 
     }
   });
 }
+
+/**
+ * Crisp Printed Thermal Receipt Paper Strip Texture for the 3D Counter Thermal Printer
+ */
+export function getThermalPaperStripTexture(): THREE.CanvasTexture {
+  const W = 256;
+  const H = 512;
+  return createTextTexture('thermal-paper-strip-inter', W, H, (ctx) => {
+    ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle top serrated accent & cross mark
+    ctx.fillStyle = '#181817';
+    ctx.fillRect(W / 2 - 3, 24, 6, 22);
+    ctx.fillRect(W / 2 - 11, 32, 22, 6);
+
+    ctx.textAlign = 'center';
+    ctx.font = `600 15px ${INTER_FONT}`;
+    ctx.fillText('DISPENSARY 01', W / 2, 68);
+    ctx.fillStyle = '#6E6B64';
+    ctx.font = `500 10px ${INTER_FONT}`;
+    ctx.fillText('TOKYO · OTC RECEIPT', W / 2, 86);
+
+    // Dashed rules
+    ctx.strokeStyle = 'rgba(20, 20, 19, 0.28)';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(22, 106);
+    ctx.lineTo(W - 22, 106);
+    ctx.moveTo(22, 296);
+    ctx.lineTo(W - 22, 296);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Printed itemized line bars
+    ctx.textAlign = 'left';
+    const rows = [132, 166, 200, 234, 268];
+    rows.forEach((y, i) => {
+      ctx.fillStyle = 'rgba(24, 24, 23, 0.78)';
+      ctx.fillRect(24, y, 108 + (i % 3) * 18, 6);
+      ctx.fillStyle = 'rgba(24, 24, 23, 0.35)';
+      ctx.fillRect(24, y + 12, 68 + (i % 2) * 20, 4);
+      ctx.fillStyle = 'rgba(24, 24, 23, 0.82)';
+      ctx.fillRect(W - 64, y, 40, 6);
+    });
+
+    // Total & PAID stamp
+    ctx.fillStyle = '#181817';
+    ctx.fillRect(24, 316, 72, 9);
+    ctx.fillRect(W - 76, 316, 52, 9);
+
+    ctx.strokeStyle = '#1E4335';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(58, 352, W - 116, 34);
+    ctx.fillStyle = '#1E4335';
+    ctx.textAlign = 'center';
+    ctx.font = `700 13px ${INTER_FONT}`;
+    ctx.fillText('PAID · PRINTED', W / 2, 374);
+
+    // Crisp barcode at bottom of strip
+    ctx.fillStyle = '#181817';
+    for (let i = 0; i < 34; i++) {
+      const w = (i * 5 + 1) % 3 === 0 ? 4 : 2;
+      if (i % 2 === 0) ctx.fillRect(36 + i * 5.4, 412, w, 54);
+    }
+  });
+}

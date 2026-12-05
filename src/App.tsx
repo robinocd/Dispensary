@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PharmacyScene } from './scene/PharmacyScene';
 import { HUD } from './components/HUD';
 import { NoteSlipModal } from './components/NoteSlipModal';
+import { PharmacistChatPanel } from './components/PharmacistChatPanel';
 import { ProductCardModal } from './components/ProductCardModal';
 import { ReceiptModal } from './components/ReceiptModal';
 import { matchMedicinesFromNote } from './data/medicines';
 import { getShelfMedicineWorldTransform, PROPS } from './scene/layout';
 import { soundEngine } from './audio/soundEngine';
-import { CartItem, FlyingItem, Medicine, OperatorPhase, ZoneId } from './types';
+import { CartItem, FlyingItem, Medicine, OperatorPhase, PrinterStatus, ZoneId } from './types';
 
 export default function App() {
   // Launches directly into 3D First-Person Counter View
@@ -26,13 +27,15 @@ export default function App() {
   // Interactive prop animation triggers
   const [bellRingSignal, setBellRingSignal] = useState(0);
   const [bagBounceSignal, setBagBounceSignal] = useState(0);
+  const [printerStatus, setPrinterStatus] = useState<PrinterStatus>('idle');
 
   // Bag / Cart & Parabolic 3D flights
   const [cart, setCart] = useState<CartItem[]>([]);
   const [flyingItems, setFlyingItems] = useState<FlyingItem[]>([]);
 
-  // Modals
+  // Modals & Consultation Chat
   const [noteModalOpen, setNoteModalOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [inspectedMedicine, setInspectedMedicine] = useState<Medicine | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
@@ -67,8 +70,71 @@ export default function App() {
   const handleSelectZone = useCallback((zone: ZoneId) => {
     soundEngine.playSoftTick(560);
     setInspectedMedicine(null);
+    if (zone !== 'counter') {
+      setChatOpen(false);
+    }
     setActiveZone(zone);
   }, []);
+
+  const handleOpenPharmacistChat = useCallback(() => {
+    soundEngine.playSoftTick(600);
+    setInspectedMedicine(null);
+    setNoteModalOpen(false);
+    setCheckoutOpen(false);
+    setActiveZone('counter');
+    setChatOpen(true);
+    setOperatorPhase('listening');
+  }, []);
+
+  const handleToggleChat = useCallback(() => {
+    if (chatOpen) {
+      soundEngine.playSoftTick(480);
+      setChatOpen(false);
+      setOperatorPhase('idle');
+    } else {
+      handleOpenPharmacistChat();
+    }
+  }, [chatOpen, handleOpenPharmacistChat]);
+
+  const handleChatUserSend = useCallback(() => {
+    soundEngine.playSoftTick(620);
+    setOperatorPhase('listening');
+    scheduleTimer(() => {
+      setOperatorPhase((p) => (p === 'listening' ? 'idle' : p));
+    }, 2200);
+  }, [scheduleTimer]);
+
+  /** Dispenses a recommended formulation straight from Pharmacist Chat onto the 3D Serving Tray */
+  const handleDispenseFromChat = useCallback(
+    (medicine: Medicine) => {
+      soundEngine.playSoftTick(660);
+      setActiveZone('counter');
+      setOperatorPhase('fetching');
+      setOperatorCaption(`Retrieving ${medicine.name} from the dispensary.`);
+
+      scheduleTimer(() => {
+        setTrayMedicines((prev) =>
+          prev.some((m) => m.id === medicine.id) ? prev : [...prev, medicine]
+        );
+        soundEngine.playTrayPlace(0);
+        setOperatorPhase('presenting');
+        setOperatorCaption(`${medicine.name} is ready on the tray — click to pack into your bag.`);
+      }, 950);
+
+      scheduleTimer(() => {
+        setOperatorPhase('idle');
+      }, 3400);
+
+      scheduleTimer(() => {
+        setOperatorCaption((curr) =>
+          curr === `${medicine.name} is ready on the tray — click to pack into your bag.`
+            ? null
+            : curr
+        );
+      }, 5400);
+    },
+    [scheduleTimer]
+  );
 
   const handleToggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -239,10 +305,11 @@ export default function App() {
     );
   }, []);
 
-  // New Visit -> cleanly resets visit state after stamped receipt completion
+  // New Visit -> cleanly resets visit state & tears/clears printed strip from 3D printer
   const handleConfirmAndReset = useCallback(() => {
     clearScheduledTimers();
     setCheckoutOpen(false);
+    setPrinterStatus('idle');
     setCart([]);
     setTrayMedicines([]);
     setNoteText('');
@@ -264,6 +331,7 @@ export default function App() {
         bellRingSignal={bellRingSignal}
         bagBounceSignal={bagBounceSignal}
         bagItemCount={bagCount}
+        printerStatus={printerStatus}
         operatorPhase={operatorPhase}
         trayMedicines={trayMedicines}
         flyingItems={flyingItems}
@@ -271,11 +339,14 @@ export default function App() {
         onSelectZone={handleSelectZone}
         onOpenNoteModal={() => {
           soundEngine.playSoftTick(580);
+          setChatOpen(false);
           setNoteModalOpen(true);
         }}
+        onOpenPharmacistChat={handleOpenPharmacistChat}
         onRingBell={handleRingBell}
         onOpenCheckout={() => {
           soundEngine.playSoftTick(580);
+          setChatOpen(false);
           setCheckoutOpen(true);
         }}
         onPickFromTray={handlePickFromTray}
@@ -291,22 +362,38 @@ export default function App() {
         bagTotal={bagTotal}
         hasNote={notePlaced}
         readyToRing={notePlaced}
+        chatOpen={chatOpen}
         operatorPhase={operatorPhase}
         operatorCaption={operatorCaption}
         onSelectZone={handleSelectZone}
         onToggleMute={handleToggleMute}
         onOpenNoteModal={() => {
           soundEngine.playSoftTick(580);
+          setChatOpen(false);
           setNoteModalOpen(true);
         }}
+        onToggleChat={handleToggleChat}
         onRingBell={handleRingBell}
         onOpenCheckout={() => {
           soundEngine.playSoftTick(580);
+          setChatOpen(false);
           setCheckoutOpen(true);
         }}
       />
 
-      {/* Sleek Frosted Dark-Glass Consultation Note Slip Modal */}
+      {/* Interactive Pharmacist Consultation Drawer (non-blocking right edge) */}
+      <PharmacistChatPanel
+        open={chatOpen}
+        trayMedicineIds={trayMedicines.map((m) => m.id)}
+        onClose={() => {
+          setChatOpen(false);
+          setOperatorPhase('idle');
+        }}
+        onUserSend={handleChatUserSend}
+        onDispenseMedicine={handleDispenseFromChat}
+      />
+
+      {/* Physical Floating Consultation Clipboard Modal */}
       <NoteSlipModal
         open={noteModalOpen}
         initialNote={noteText}
@@ -314,19 +401,21 @@ export default function App() {
         onPlaceOnCounter={handlePlaceNoteOnCounter}
       />
 
-      {/* Floating Shelf Product Card Modal */}
+      {/* Floating Shelf Product Monograph Card */}
       <ProductCardModal
         medicine={inspectedMedicine}
         onClose={() => setInspectedMedicine(null)}
         onAddToBag={handleAddFromProductCard}
       />
 
-      {/* High-Contrast Thermal POS Receipt Checkout Modal */}
+      {/* High-Contrast Thermal POS Receipt Checkout Modal with Live 3D Printer Sync */}
       <ReceiptModal
         open={checkoutOpen}
         items={cart}
         onClose={() => setCheckoutOpen(false)}
         onUpdateQty={handleUpdateCartQty}
+        onStartPrinting={() => setPrinterStatus('printing')}
+        onPrintComplete={() => setPrinterStatus('printed')}
         onConfirmAndReset={handleConfirmAndReset}
       />
     </main>

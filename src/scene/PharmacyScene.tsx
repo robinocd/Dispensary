@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { EffectComposer, Bloom, N8AO, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
-import { FlyingItem, Medicine, OperatorPhase, ZoneId } from '../types';
+import { FlyingItem, Medicine, OperatorPhase, PrinterStatus, ZoneId } from '../types';
 import { MEDICINES } from '../data/medicines';
 import {
   COUNTER,
@@ -25,12 +25,14 @@ interface PharmacySceneProps {
   bellRingSignal: number;
   bagBounceSignal: number;
   bagItemCount: number;
+  printerStatus: PrinterStatus;
   operatorPhase: OperatorPhase;
   trayMedicines: Medicine[];
   flyingItems: FlyingItem[];
   modalOpen: boolean;
   onSelectZone: (zone: ZoneId) => void;
   onOpenNoteModal: () => void;
+  onOpenPharmacistChat: () => void;
   onRingBell: () => void;
   onOpenCheckout: () => void;
   onPickFromTray: (medicine: Medicine, worldPos: [number, number, number]) => void;
@@ -45,12 +47,14 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
   bellRingSignal,
   bagBounceSignal,
   bagItemCount,
+  printerStatus,
   operatorPhase,
   trayMedicines,
   flyingItems,
   modalOpen,
   onSelectZone,
   onOpenNoteModal,
+  onOpenPharmacistChat,
   onRingBell,
   onOpenCheckout,
   onPickFromTray,
@@ -191,6 +195,7 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
           bellRingSignal={bellRingSignal}
           bagBounceSignal={bagBounceSignal}
           bagItemCount={bagItemCount}
+          printerStatus={printerStatus}
           showLabels={showLabels}
           onOpenNoteModal={onOpenNoteModal}
           onRingBell={onRingBell}
@@ -198,8 +203,13 @@ export const PharmacyScene: React.FC<PharmacySceneProps> = ({
           isDragClick={isDragClick}
         />
 
-        {/* Modular Isolated Pharmacist Character (ready for future .glb swap) */}
-        <PharmacistCharacter phase={operatorPhase} />
+        {/* Modular Isolated Pharmacist Character */}
+        <PharmacistCharacter
+          phase={operatorPhase}
+          showLabels={showLabels}
+          onTalkToPharmacist={onOpenPharmacistChat}
+          isDragClick={isDragClick}
+        />
 
         {/* True Physical Amber & Emerald Glass Apothecary Bottles + Beveled Stock Rows */}
         <ShelfStock />

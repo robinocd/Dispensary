@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, PenLine, Volume2, VolumeX } from 'lucide-react';
+import { Bell, MessageCircle, PenLine, Volume2, VolumeX } from 'lucide-react';
 import { ZONES } from '../data/medicines';
 import { OperatorPhase, ZoneId } from '../types';
 
@@ -11,11 +11,13 @@ interface HUDProps {
   bagTotal: number;
   hasNote: boolean;
   readyToRing: boolean;
+  chatOpen: boolean;
   operatorPhase: OperatorPhase;
   operatorCaption: string | null;
   onSelectZone: (zone: ZoneId) => void;
   onToggleMute: () => void;
   onOpenNoteModal: () => void;
+  onToggleChat: () => void;
   onRingBell: () => void;
   onOpenCheckout: () => void;
 }
@@ -27,11 +29,13 @@ export const HUD: React.FC<HUDProps> = ({
   bagTotal,
   hasNote,
   readyToRing,
+  chatOpen,
   operatorPhase,
   operatorCaption,
   onSelectZone,
   onToggleMute,
   onOpenNoteModal,
+  onToggleChat,
   onRingBell,
   onOpenCheckout,
 }) => {
@@ -131,10 +135,10 @@ export const HUD: React.FC<HUDProps> = ({
         })}
       </nav>
 
-      {/* ===== EPHEMERAL PHARMACIST WHISPER TOAST (Anchored cleanly & dead-center at bottom-24) ===== */}
+      {/* ===== EPHEMERAL PHARMACIST WHISPER TOAST (Hidden when Pharmacist Chat panel is open) ===== */}
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4">
         <AnimatePresence mode="wait">
-          {operatorCaption && (
+          {!chatOpen && operatorCaption && (
             <motion.div
               key={operatorCaption}
               initial={{ opacity: 0, y: 8, filter: 'blur(8px)' }}
@@ -167,6 +171,20 @@ export const HUD: React.FC<HUDProps> = ({
       {/* ===== BOTTOM-CENTER FLOATING DOCK ===== */}
       <div className="mt-auto flex items-center justify-center">
         <div className="pointer-events-auto flex items-center gap-2.5">
+          {/* Ask Pharmacist Frosted Dark-Glass Pill */}
+          <button
+            type="button"
+            onClick={onToggleChat}
+            className={`flex h-11 items-center gap-2 rounded-full px-5 text-[13px] font-medium tracking-[-0.01em] backdrop-blur-2xl border shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)] transition active:scale-[0.98] focus:outline-none ${
+              chatOpen
+                ? 'bg-[#1D2420]/[0.92] text-[#F5EAD3] border-[#DFC088]/45'
+                : 'bg-[#0F1110]/[0.78] text-white border-white/[0.10] hover:bg-[#0F1110]/90'
+            }`}
+          >
+            <MessageCircle className={`h-[14px] w-[14px] ${chatOpen ? 'text-[#DFC088]' : 'text-white/80'}`} />
+            <span>Ask Pharmacist</span>
+          </button>
+
           {/* Counter Mode Action Pill: Write Note / Ring Bell */}
           <AnimatePresence mode="popLayout">
             {activeZone === 'counter' && (

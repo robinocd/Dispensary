@@ -212,6 +212,91 @@ class SoundEngine {
     osc.stop(now + 0.045);
   }
 
+  /** Rhythmic thermal-printer ratchet / stepper feed ticks during live printing */
+  playPrinterFeed(durationMs = 1550) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const totalSec = durationMs / 1000;
+    const steps = 16;
+    const stepInterval = totalSec / steps;
+
+    for (let i = 0; i < steps; i++) {
+      const t = now + i * stepInterval;
+
+      // Crisp micro-stepper mechanical click
+      const clickOsc = ctx.createOscillator();
+      const clickGain = ctx.createGain();
+      clickOsc.type = 'square';
+      const pitch = 1150 + (i % 3) * 140;
+      clickOsc.frequency.setValueAtTime(pitch, t);
+      clickOsc.frequency.exponentialRampToValueAtTime(280, t + 0.016);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600, t);
+      filter.Q.setValueAtTime(1.8, t);
+
+      clickGain.gain.setValueAtTime(0.0001, t);
+      clickGain.gain.linearRampToValueAtTime(0.048, t + 0.002);
+      clickGain.gain.exponentialRampToValueAtTime(0.0005, t + 0.022);
+
+      clickOsc.connect(filter);
+      filter.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      clickOsc.start(t);
+      clickOsc.stop(t + 0.026);
+
+      // Subtle low thermal feed roller hum pulse
+      const hum = ctx.createOscillator();
+      const humGain = ctx.createGain();
+      hum.type = 'triangle';
+      hum.frequency.setValueAtTime(195 + (i % 2) * 18, t);
+      humGain.gain.setValueAtTime(0.0001, t);
+      humGain.gain.linearRampToValueAtTime(0.022, t + 0.008);
+      humGain.gain.exponentialRampToValueAtTime(0.0004, t + stepInterval * 0.78);
+
+      hum.connect(humGain);
+      humGain.connect(ctx.destination);
+      hum.start(t);
+      hum.stop(t + stepInterval * 0.85);
+    }
+  }
+
+  /** Clean crisp thermal paper tear sound when clearing printed receipt */
+  playPaperTear() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const bufferSize = Math.floor(ctx.sampleRate * 0.14);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const env = Math.sin((i / bufferSize) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(3400, now);
+    filter.frequency.exponentialRampToValueAtTime(1900, now + 0.13);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  }
+
   /** Crisp thermal printer & confirmation chime */
   playReceiptConfirm() {
     const ctx = this.ensureContext();

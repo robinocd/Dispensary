@@ -1,6 +1,6 @@
-import React, { Suspense, useMemo, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
+import { Html, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { OperatorPhase } from '../types';
 import { PROPS } from './layout';
@@ -11,10 +11,30 @@ const TARGET_HUMAN_HEIGHT = 1.72;
 
 interface PharmacistCharacterProps {
   phase: OperatorPhase;
+  showLabels: boolean;
+  onTalkToPharmacist: () => void;
+  isDragClick: () => boolean;
 }
 
-const PharmacistModel: React.FC<PharmacistCharacterProps> = ({ phase }) => {
+const PharmacistModel: React.FC<PharmacistCharacterProps> = ({
+  phase,
+  showLabels,
+  onTalkToPharmacist,
+  isDragClick,
+}) => {
   const { scene } = useGLTF(MODEL_URL, DRACO_PATH);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (hovered) {
+      document.body.style.cursor = 'pointer';
+    } else {
+      document.body.style.cursor = '';
+    }
+    return () => {
+      document.body.style.cursor = '';
+    };
+  }, [hovered]);
 
   const rootRef = useRef<THREE.Group>(null);
   const breathRef = useRef<THREE.Group>(null);
@@ -123,7 +143,20 @@ const PharmacistModel: React.FC<PharmacistCharacterProps> = ({ phase }) => {
   });
 
   return (
-    <group ref={rootRef} position={[PROPS.operator[0], PROPS.operator[1], PROPS.operator[2]]}>
+    <group
+      ref={rootRef}
+      position={[PROPS.operator[0], PROPS.operator[1], PROPS.operator[2]]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+      }}
+      onPointerOut={() => setHovered(false)}
+      onClick={(e) => {
+        if (!isDragClick()) return;
+        e.stopPropagation();
+        onTalkToPharmacist();
+      }}
+    >
       <group ref={breathRef}>
         <primitive
           object={clonedScene}
@@ -131,6 +164,14 @@ const PharmacistModel: React.FC<PharmacistCharacterProps> = ({ phase }) => {
           position={normOffset}
         />
       </group>
+
+      {showLabels && hovered && (
+        <Html position={[0, 1.84, 0.12]} center distanceFactor={3.8} style={{ pointerEvents: 'none' }}>
+          <div className="whitespace-nowrap rounded-full border border-white/15 bg-[#0F1110]/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-xl shadow-xl">
+            Talk to Pharmacist
+          </div>
+        </Html>
+      )}
     </group>
   );
 };
@@ -138,10 +179,10 @@ const PharmacistModel: React.FC<PharmacistCharacterProps> = ({ phase }) => {
 /**
  * Modular 3D Pharmacist Character loading /models/pharmacist.glb with Suspense fallback.
  */
-export const PharmacistCharacter: React.FC<PharmacistCharacterProps> = ({ phase }) => {
+export const PharmacistCharacter: React.FC<PharmacistCharacterProps> = (props) => {
   return (
     <Suspense fallback={null}>
-      <PharmacistModel phase={phase} />
+      <PharmacistModel {...props} />
     </Suspense>
   );
 };

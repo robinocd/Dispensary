@@ -43,3 +43,5 @@ export interface FlyingItem {
 }
 
 export type OperatorPhase = 'idle' | 'listening' | 'fetching' | 'presenting';
+
+export type PrinterStatus = 'idle' | 'printing' | 'printed';
