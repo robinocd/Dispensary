@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PharmacyScene } from './scene/PharmacyScene';
 import { HUD } from './components/HUD';
+import { LoadingScreen } from './components/LoadingScreen';
 import { NoteSlipModal } from './components/NoteSlipModal';
 import { PharmacistChatPanel } from './components/PharmacistChatPanel';
 import { ProductCardModal } from './components/ProductCardModal';
@@ -395,6 +396,9 @@ export default function App() {
         onPrintComplete={() => setPrinterStatus('printed')}
         onConfirmAndReset={handleConfirmAndReset}
       />
+
+      {/* Minimalist Swiss / Apothecary Preloader Curtain */}
+      <LoadingScreen />
     </main>
   );
 }
