@@ -26,19 +26,66 @@ const IMacMesh: React.FC<IMacModelProps> = ({
         obj.castShadow = true;
         obj.receiveShadow = true;
 
+        const parentName = obj.parent?.name ?? '';
+
         const tuneMaterial = (mat: THREE.Material): THREE.Material => {
           const clonedMat = mat.clone();
           if (
             clonedMat instanceof THREE.MeshStandardMaterial ||
             clonedMat instanceof THREE.MeshPhysicalMaterial
           ) {
-            // Keep metallic aluminum & anodized rear shell crisp while blending naturally under Bloom
-            clonedMat.envMapIntensity = 0.68;
-            if (clonedMat.roughness < 0.14 && clonedMat.name !== 'Glass' && clonedMat.name !== 'Screen') {
-              clonedMat.roughness = 0.18;
+            const matName = clonedMat.name;
+
+            if (parentName.includes('Stand') || matName === 'Metal' || matName === 'Metal2') {
+              // Brushed Aluminum L-Stand & Hinge
+              clonedMat.color.set('#D8D9DC');
+              clonedMat.map = null;
+              clonedMat.metalness = 0.8;
+              clonedMat.roughness = 0.26;
+              clonedMat.metalnessMap = null;
+              clonedMat.roughnessMap = null;
+              clonedMat.envMapIntensity = 0.92;
+            } else if (matName === 'DarkBlue' || parentName.includes('DarkBlue')) {
+              // Rear Anodized Warm-Neutral Silver Aluminum Shell
+              clonedMat.color.set('#C8C9CC');
+              clonedMat.map = null;
+              clonedMat.metalness = 0.72;
+              clonedMat.roughness = 0.34;
+              clonedMat.metalnessMap = null;
+              clonedMat.roughnessMap = null;
+              clonedMat.envMapIntensity = 0.82;
+            } else if (
+              (parentName.includes('Screen_LightBlue') || matName === 'LightBlue') ||
+              matName === 'Chrome'
+            ) {
+              // Polished Chrome / Mirror Silver Apple Logo & Rear Power Ring
+              clonedMat.color.set('#E8E9EC');
+              clonedMat.map = null;
+              clonedMat.metalness = 0.92;
+              clonedMat.roughness = 0.14;
+              clonedMat.metalnessMap = null;
+              clonedMat.roughnessMap = null;
+              clonedMat.envMapIntensity = 1.15;
+            } else if (matName === 'Screen') {
+              // Dark Glass Front Display Screen
+              clonedMat.color.set('#101214');
+              clonedMat.map = null;
+              clonedMat.metalness = 0.16;
+              clonedMat.roughness = 0.12;
+              clonedMat.envMapIntensity = 0.65;
+            } else if (matName === 'White') {
+              // Subtle off-white glass front bezel (prevents Bloom blowout)
+              clonedMat.color.set('#E2E3E5');
+              clonedMat.metalness = 0.06;
+              clonedMat.roughness = 0.22;
+              clonedMat.envMapIntensity = 0.55;
+            } else {
+              // Keep rear power/port details (Black, Black.001, Yellow, Cam.Black, Lens, Glass) intact
+              clonedMat.envMapIntensity = 0.68;
             }
+
             if (clonedMat.emissiveIntensity) {
-              clonedMat.emissiveIntensity = Math.min(clonedMat.emissiveIntensity, 0.35);
+              clonedMat.emissiveIntensity = Math.min(clonedMat.emissiveIntensity, 0.25);
             }
             clonedMat.needsUpdate = true;
           }
