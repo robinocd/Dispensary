@@ -19,7 +19,6 @@ export const COUNTER = {
 export const PROPS = {
   posTerminal: [-1.08, COUNTER.height, -0.44] as [number, number, number],
   scannerDock: [-0.74, COUNTER.height, -0.45] as [number, number, number],
-  sneezeGuard: [-1.10, COUNTER.height, 0.04] as [number, number, number],
   notePad: [-0.58, COUNTER.height, -0.14] as [number, number, number],
   tray: [0.02, COUNTER.height, -0.26] as [number, number, number],
   deskBell: [0.68, COUNTER.height, -0.12] as [number, number, number],

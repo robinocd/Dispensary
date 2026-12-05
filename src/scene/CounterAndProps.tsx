@@ -383,35 +383,6 @@ export const CounterAndProps: React.FC<CounterAndPropsProps> = ({
       {/* ===== COMPACT TABLETOP STONE VASE WITH FRESH LIVING EUCALYPTUS & WHITE BLOOMS (~68% of iMac height) ===== */}
       <CounterStoneVessel position={[-1.44, COUNTER.height, 0.04]} scale={0.73} />
 
-      {/* ===== FRAMELESS CLEAR-GLASS COUNTER DIVIDER ON POS SIDE ===== */}
-      <group position={PROPS.sneezeGuard}>
-        {[-0.28, 0.28].map((xOff, i) => (
-          <RoundedBox
-            key={i}
-            args={[0.046, 0.034, 0.036]}
-            radius={0.005}
-            smoothness={3}
-            position={[xOff, 0.017, 0]}
-            castShadow
-          >
-            <meshStandardMaterial color="#BFA065" roughness={0.25} metalness={0.85} />
-          </RoundedBox>
-        ))}
-        <mesh position={[0, 0.295, 0]}>
-          <boxGeometry args={[0.7, 0.55, 0.009]} />
-          <meshPhysicalMaterial
-            color="#f5f8f6"
-            roughness={0.05}
-            metalness={0.02}
-            transmission={0.9}
-            transparent
-            opacity={0.24}
-            ior={1.5}
-            thickness={0.012}
-          />
-        </mesh>
-      </group>
-
       {/* ===== 1. 24-INCH IMAC BRUSHED ALUMINUM POS DISPLAY (FACING PHARMACIST; SLEEK REAR FACING CUSTOMER) ===== */}
       <group position={PROPS.posTerminal} rotation={[0, Math.PI - 0.26, 0]}>
         {/* Tapered satin brushed aluminum foot plate */}
